@@ -6,7 +6,8 @@ import shutil
 import sys
 import tempfile
 from downloads import Network, Paused, Transfer, validate
-from manager import access
+from terms import confirm, notices
+from prerequisites import check_space, requirements
 from versions import compatible, number
 
 from PySide6.QtCore import QThread, Signal, Qt
@@ -16,8 +17,8 @@ from design import CSS, button, card, box, label, row, symbol
 
 FROZEN = getattr(sys, 'frozen', False)
 HERE = Path(__file__).resolve().parent
-KIT = Path(sys.executable).parent if FROZEN else HERE / "release/Offline setup"
-ENGINE_CATALOG = validate(json.loads((HERE / "assets/engines.json").read_text(encoding="utf-8")))
+KIT = Path(sys.executable).parent if FROZEN else HERE / "release/Offline setup 0.3.0"
+ENGINE_CATALOG = validate(json.loads((HERE / "assets/engines-v3.json").read_text(encoding="utf-8")))
 BASE = json.loads(((HERE if FROZEN else HERE / "build") / "base.json").read_text())
 META = {"app": BASE}
 for name in ("irodori","fish"):
@@ -26,14 +27,12 @@ for name in ("irodori","fish"):
 CACHE = Path(os.environ["LOCALAPPDATA"]) / "AniTTS Studio/Downloads"
 
 
-def install(dest, selected, report, token="", paused=lambda:False, kit=KIT):
+def install(dest, selected, report, paused=lambda:False, kit=KIT):
     if dest.exists():
         raise ValueError("Choose a new folder to keep your current installation.")
     dest.parent.mkdir(parents=True,exist_ok=True)
-    total = sum(META[k]["offline"]["unpacked"] for k in selected)
-    if shutil.disk_usage(dest.parent).free < total + (256 << 20):
-        raise ValueError("Not enough space on this drive for the selected engines.")
-    network = Network(token)
+    check_space([META[k] for k in selected], dest.parent, kit, CACHE)
+    network = Network()
     with tempfile.TemporaryDirectory(dir=dest.parent,prefix=".studio-") as tmp:
         target = Path(tmp)/"app"
         for i,k in enumerate(selected):
@@ -54,13 +53,12 @@ class InstallThread(QThread):
 
     def run(self):
         try:
-            install(self.dest, self.selected, self.progress.emit, self.token, self.isInterruptionRequested)
+            install(self.dest, self.selected, self.progress.emit, self.isInterruptionRequested)
         except Paused:
             self.failure = "Paused. Choose Install again to resume."
         except Exception as exc:
             self.failure = str(exc)
-        finally:
-            self.token = ""
+
 
 
 class Setup(QWidget):
@@ -69,17 +67,17 @@ class Setup(QWidget):
         self.setWindowTitle("AniTTS Studio Setup")
         self.setWindowIcon(symbol("logo"))
         self.setObjectName("root")
-        self.resize(578,526)
-        area = box(self, 15, 26)
-        area.addWidget(label("ANITTS   /   WINDOWS", "eyebrow"))
+        self.resize(595,540)
+        area = box(self, 11, 22)
+        area.addWidget(label("WINDOWS   /   0.3.0 PUBLIC BETA", "eyebrow"))
         area.addWidget(label("Install AniTTS Studio", "title"))
         area.addWidget(label("Choose an engine. Setup uses nearby ZIP files first and downloads any missing packages.", "body", True))
         pane = card(area)
         self.choices = {}
-        for key, title in [("irodori","Irodori v5 Small   ·   CPU or NVIDIA"),("fish","Fish S1 Mini   ·   CPU")]:
+        for key, title in [("irodori","Irodori v5 Small   ·   CPU or NVIDIA"),("fish","Fish S1 Mini   ·   CPU   ·   Noncommercial")]:
             pkg = META[key]
             present = (KIT / pkg["offline"]["name"]).is_file()
-            caption = f'{pkg["offline"]["unpacked"]/1e9:.1f} GB'
+            caption = f'{requirements(pkg, KIT, CACHE)[0]/1e9:.1f} GB'
             check = QCheckBox(f"{title}   ·   {caption}" + ("   ·   Offline" if present else ""))
             self.choices[key] = check
             pane.addWidget(check)
@@ -91,13 +89,11 @@ class Setup(QWidget):
             option.toggled.connect(self.update_size)
         self.space = label("", "small")
         pane.addWidget(self.space)
-        self.token=access()
-        area.addWidget(self.token)
-        area.addWidget(label("Private GitHub access uses your signed-in GitHub CLI or a read-only token. Tokens are never saved.", "small",True))
+        area.addWidget(button("Licenses and privacy", lambda: notices(self), "link"))
         area.addWidget(label("New installation folder","caption"))
         line = row()
         area.addLayout(line)
-        self.folder = QLineEdit(str(Path(os.environ["LOCALAPPDATA"]) / "Programs" / "AniTTS Studio"))
+        self.folder = QLineEdit(str(Path(os.environ["LOCALAPPDATA"]) / "Programs" / "AniTTS Studio 0.3.0"))
         line.addWidget(self.folder, 1)
         self.choose = button("Browse", self.browse)
         line.addWidget(self.choose)
@@ -108,7 +104,7 @@ class Setup(QWidget):
         self.bar.setTextVisible(False)
         self.bar.hide()
         area.addWidget(self.bar)
-        self.start = button("Install",self.begin,"primary")
+        self.start = button("Review terms and install",self.begin,"primary")
         area.addWidget(self.start)
         self.pause_btn = button("Pause download",self.pause)
         self.pause_btn.hide()
@@ -119,16 +115,16 @@ class Setup(QWidget):
     def browse(self):
         folder = QFileDialog.getExistingDirectory(self,"Choose a parent folder")
         if folder:
-            self.folder.setText(str(Path(folder)/"AniTTS Studio"))
+            self.folder.setText(str(Path(folder)/"AniTTS Studio 0.3.0"))
 
     def update_size(self):
         selected = self.selected()
-        installed=sum(META[k]["offline"]["unpacked"] for k in selected)
-        needed=sum(sum(x["size"] for x in META[k].get("archive",{}).get("parts",[])+META[k].get("files",[]))
-                   for k in selected if not (KIT/META[k]["offline"]["name"]).is_file())
-        self.space.setText(f"{installed/1e9:.1f} GB installed   ·   Up to {needed/1e9:.2f} GB downloaded and cached")
+        sizes = [requirements(META[k], KIT, CACHE) for k in selected]
+        installed = sum(x[0] for x in sizes)
+        needed = sum(x[1] for x in sizes)
+        temp = max(x[2] for x in sizes)
+        self.space.setText(f"{installed/1e9:.1f} GB installed   ·   {needed/1e9:.2f} GB download   ·   {temp/1e9:.1f} GB temporary")
         self.start.setEnabled(len(selected)>1)
-        self.token.setVisible(needed>0)
 
     def pause(self):
         self.task.requestInterruption()
@@ -142,10 +138,10 @@ class Setup(QWidget):
         if not dest.is_absolute() or dest.exists():
             self.status.setText("Choose a new folder with a full path. Existing installations are kept.")
             return
+        if not confirm(self, self.selected()[1:]):
+            return
         self.task = InstallThread(self)
         self.task.selected = self.selected()
-        self.task.token = self.token.text()
-        self.token.setEnabled(False)
         self.pause_btn.show()
         self.task.dest = dest
         self.task.failure = None
@@ -162,7 +158,6 @@ class Setup(QWidget):
 
     def done(self):
         self.pause_btn.hide()
-        self.token.setEnabled(True)
         if self.task.failure:
             self.status.setText(self.task.failure)
             self.folder.setEnabled(True)

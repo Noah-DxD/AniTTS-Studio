@@ -21,12 +21,13 @@ from design import CSS, Wave, SummaryPanel, box, button, card, combo, label, row
 from project import SAMPLE, VARIETY, create, exportable, from_sample, profile, read, sha, write
 from instructions import JAPANESE
 from manager import Manager
+from terms import confirm, notices
 from picker import Picker
 from versions import active, installed, location, pinned, STUDIO
 
 ROOT = Path(__file__).resolve().parent
 FROZEN = getattr(sys, 'frozen', False)
-INSTALL = Path(sys.executable).parent if FROZEN else ROOT / "release" / "AniTTS Studio 0.2.0"
+INSTALL = Path(sys.executable).parent if FROZEN else ROOT / "release" / "AniTTS Studio 0.3.0"
 RUNTIME = INSTALL / "runtime"
 LIBRARY = JAPANESE.items
 COUNTS = JAPANESE.meta["sizes"]
@@ -158,8 +159,8 @@ class Studio(QMainWindow):
         rule.setObjectName("railRule")
         nav.addWidget(rule)
         nav.addSpacing(4)
-        nav.addWidget(label("  Offline workspace", "onDark"))
-        nav.addWidget(label(f"  v{STUDIO}   /   Windows", "onDark"))
+        nav.addWidget(button("Licenses and privacy", lambda: notices(self), "nav"))
+        nav.addWidget(label(f"  v{STUDIO}   /   Public beta", "onDark"))
         layout.addWidget(rail)
         layout.addWidget(self.pages, 1)
         self.build_new()
@@ -298,7 +299,7 @@ class Studio(QMainWindow):
         self.engine.blockSignals(False)
 
     def manage(self):
-        kit = INSTALL.parent / "Offline setup"
+        kit = INSTALL.parent / "Offline setup 0.3.0"
         Manager(self,RUNTIME,DATA,kit if kit.is_dir() else None).exec()
         device = self.device.currentData()
         self.refresh_engines()
@@ -324,6 +325,8 @@ class Studio(QMainWindow):
         device = self.device.currentData()
         self.current_version = active(RUNTIME,engine)
         hardware = f"{self.gpu}  ·  {self.vram/1024:.0f} GB graphics memory" if device=="cuda" else "CPU rendering"
+        if engine == "fish":
+            hardware += "   ·   Noncommercial use"
         self.hw.setText(f"Version {self.current_version}   ·   {hardware}" if self.current_version else "Open Downloads to install an engine.")
         preset = ["Essential","Standard","Complete","Custom"][self.scope.currentIndex()]
         self.browse_list.setVisible(preset == "Custom")
@@ -361,7 +364,7 @@ class Studio(QMainWindow):
 
     def new_sample(self):
         source, _ = QFileDialog.getOpenFileName(self, "Choose a voice sample", "", "Voice audio (*.wav *.mp3 *.m4a *.ogg *.flac)")
-        if not source:
+        if not source or not confirm(self):
             return
         dialog = QDialog(self)
         dialog.setWindowTitle("Use an audio sample")
@@ -385,13 +388,15 @@ class Studio(QMainWindow):
             dest = Path(self.samples.name)/(uuid.uuid4().hex+".zip")
             try:
                 from_sample(dest,name.text(),transcript.toPlainText(),Path(source))
-                self.load_voice(dest)
+                self.load_voice(dest, permitted=True)
                 self.voice_note.setText(Path(source).name[:44])
                 return
             except (ValueError,OSError) as exc:
                 self.alert(exc)
 
-    def load_voice(self, path):
+    def load_voice(self, path, permitted=False):
+        if not permitted and not confirm(self):
+            return
         try:
             name = profile(path)
         except Exception as e:
@@ -444,7 +449,7 @@ class Studio(QMainWindow):
         area.addWidget(button("Manage engine versions",self.manage,"primary","chip"))
         for engine, title, text in [
             ("irodori","Irodori v5 Small","CPU or NVIDIA CUDA with at least 8 GB of VRAM. The voice watermark stays enabled."),
-            ("fish","Fish S1 Mini","CPU generation with the Japanese Fish model used by AniTTS on Android.")]:
+            ("fish","Fish S1 Mini","CPU generation for noncommercial use under CC BY-NC-SA 4.0.")]:
             pane = card(area)
             issue = missing(engine)
             pair(pane, title, "Unavailable" if issue else "Active   ·   "+active(RUNTIME,engine))

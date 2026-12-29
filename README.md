@@ -1,20 +1,32 @@
-# AniTTS Studio 0.2.0
+# AniTTS Studio 0.3.0 · Public beta
 
-Windows companion for creating Japanese navigation voice packs. Bring a voice profile exported from AniTTS or a short voice sample with its exact transcript. Generate locally, listen to the result and save an Android-compatible `.anv` library.
+Create a Japanese navigation voice pack on Windows x64. Start with a voice you have permission to reproduce, generate recordings locally, review them and export an `.anv` library for AniTTS on Android.
 
-This is a private Windows x64 preview. The repository holds source and build tools. Model weights, user voices, projects and routes stay outside Git.
+**[Download the Windows installer](https://github.com/Noah-DxD/AniTTS-Studio/releases/download/v0.3.0/AniTTS-Studio-Setup.exe)** · [Release files](https://github.com/Noah-DxD/AniTTS-Studio/releases/tag/v0.3.0) · [Licenses and privacy](THIRD_PARTY_NOTICES.md)
+
+This beta is unsigned. Use the official GitHub release and compare the installer’s SHA-256 with the published checksum. Only download **AniTTS-Studio-Setup.exe**. Setup handles the numbered files. No GitHub login, separate Python installation or CUDA Toolkit is required.
 
 > **Speech quality and accuracy**
 >
 > The selected speech engine generates each recording. Voice quality, pronunciation and how accurately the audio follows the text depend on that engine and the voice sample. AniTTS Studio cannot guarantee a correct reading. Its automatic checks can miss errors, including wrong directions, distances or lane numbers. Listen to every instruction before approving it.
 
-## Quick start
+## Install
 
-Download **[AniTTS Studio Setup.exe](https://github.com/Noah-DxD/AniTTS-Studio/releases/download/v0.2.0/AniTTS-Studio-Setup.exe)** from the private release. You only need that executable. Select Irodori, Fish or both. Setup downloads the Studio runtime from this repository and verifies model files from pinned Hugging Face revisions. Use an account with repository access. Sign in to GitHub CLI or enter a fine-grained token with read-only Contents access to this repository in the installer. Studio keeps the token in memory only. Do not send a token in chat or include one in a project.
+Choose one or both engines, review the terms and select a new folder. An internet connection is needed for the initial download. To keep an earlier Studio version, leave its folder intact. Projects are shared across versions.
 
-For offline setup, leave **Studio.zip** and the selected **Irodori.zip** or **Fish.zip** archives next to the matching installer. You can also run the existing portable build directly from its folder. Keep the adjacent `_internal` and `runtime` folders together. Choose a new installation directory to keep a previous build intact.
+| Speech engine | Processor | Download including Studio | Installed | Free space to allow during setup |
+| --- | --- | ---: | ---: | ---: |
+| Irodori v5 Small | CPU or NVIDIA CUDA | ~9 GB | ~11.5 GB | 23 GB |
+| Fish S1 Mini | CPU | ~4.3 GB | ~4.5 GB | 11 GB |
+| Both | Choose per project | ~13 GB | ~15 GB | 31 GB |
 
-1. In **New voice pack**, choose your exported voice ZIP. On Android use Studio → Voices → Export. You can also choose **Use an audio sample** and enter its exact transcript. Use a short recording of one speaker with their permission.
+Use Irodori on NVIDIA hardware with a current driver and about 8 GB of VRAM. AMD and Intel systems use CPU rendering. Fish is an alternative for noncommercial use. Use **Benchmark & preview** to compare speed and pronunciation on your own hardware. Project storage is additional.
+
+The public installer downloads verified Studio components from GitHub, Java from Eclipse Adoptium, FFmpeg from Gyan, model files from Hugging Face and PyTorch from its official wheel service for Irodori. If you already have a matching offline kit, keep Studio.zip and the required engine ZIPs beside the installer.
+
+## Create your first voice pack
+
+1. In **New voice pack**, choose your exported voice ZIP and confirm voice permission. On Android use Studio → Voices → Export. You can also choose **Use an audio sample** and enter its exact transcript. Use a short recording of one speaker with their permission.
 2. Select an engine and processor. Irodori v5 Small supports CPU and NVIDIA CUDA. Fish S1 Mini uses CPU. The GPU option requires a suitable NVIDIA driver and about 8 GB of graphics memory. Use CPU on an AMD or Intel graphics system. The app uses the first NVIDIA GPU it detects.
 3. Try **Benchmark & preview** first. This makes four short Japanese instructions in its own project. A completed sample updates the time estimate for that engine and processor. The estimates are approximate. Startup, retries, clip lengths and manual review can change the total substantially.
 4. Choose Essential (250), Standard (2,000), Complete (4,788) or Custom. In Custom, select matching instructions across categories and distances, search Japanese text, or import a TXT file. The **Selected** category shows the selection in priority order. **TXT template** saves examples. Import replaces the selection. Blank lines, duplicate lines and lines beginning with `#` are ignored. Preserve spacing and punctuation. Studio flags unknown lines, which may never play in Maps. Export up to 5,000 instructions, one per line in UTF-8.
@@ -36,9 +48,17 @@ To resume a transfer after closing setup or pausing, select the same packages ag
 
 ## Storage and privacy
 
-Generation and review run locally. Only an explicit install, download or update check needs network access.  Each project under `%LOCALAPPDATA%\AniTTS Studio\Projects` contains a private copy of the input, generation cache, checks, review decisions and the most recent export. Use **Projects → Folder** to locate it. Keep the project for retries. After copying the finished library elsewhere you can remove projects you no longer need. The working files can take several times the space of the final pack. Allow tens of GB for large jobs. Removing the application folder leaves projects intact.
+Generation and review run locally. Only an explicit install, download or update check needs network access. Each project under `%LOCALAPPDATA%\AniTTS Studio\Projects` contains a private copy of the input, generation cache, checks, review decisions and the most recent export. Use **Projects → Folder** to locate it. Keep the project for retries. After copying the finished library elsewhere you can remove projects you no longer need. The working files can take several times the space of the final pack. Allow tens of GB for large jobs. Removing the application folder leaves projects intact.
 
-The offline kit includes the Python runtimes, selected inference models, CPU or CUDA libraries, FFmpeg, SenseVoice, a Java runtime and the AniTTS library compiler. A system CUDA Toolkit, Python development environment and JDK are unnecessary for users. Builds are unsigned. Use only a trusted kit. Preserve the Irodori watermark. Check rights and redistribution terms for all voices, software and models before sharing any output or installer.
+The offline kit includes the Python runtimes, selected inference models, CPU or CUDA libraries, FFmpeg, SenseVoice, a Java runtime and the AniTTS library compiler. Preserve the Irodori watermark. Fish S1 Mini is offered for noncommercial use under CC BY-NC-SA 4.0. See **Licenses and privacy** inside Studio before sharing any material.
+
+## Troubleshooting
+
+- **Downloads stopped.** Select the same packages to resume. Keep your cache until setup finishes. If an offline ZIP fails verification, move the mismatched file out of the setup folder and retry online.
+- **No NVIDIA option.** Check your driver and available GPU memory or use CPU. Model loading can take a few minutes on first use.
+- **Unexpected wording.** Try a quiet recording with one speaker and a verbatim transcript. Listen to the compressed audio. Flag errors and regenerate. Unknown text may never be requested by Maps.
+- **Removing Studio.** Close the app, clear cached downloads if desired, then remove the installation folder. Projects and voice data remain in the local workspace until you remove them separately.
+- **Reporting issues.** Include Windows version, engine version, processor choice and the failing step. Leave out personal routes, voice samples, tokens and project files.
 
 ## Developer build
 
@@ -54,9 +74,9 @@ python -m venv .venv
 
 Staging expects a provisioned builder. Build `:benchmark:installDist` in the Engine project first. Its private `.work/make-voice.json` supplies paths to the Java 17 JDK, Irodori repository with its provisioned Windows environment and offline model snapshots, the embedded ASR Python, NumPy and sherpa-onnx libraries, and the SenseVoice July 2024 INT8 directory. FFmpeg with libopus must be on PATH. The Fish folder must match `worker/model-int8.json`. Use a clean, trusted environment dedicated to the build. The private builder machines and packages are separate from this source checkout.
 
-The release catalog in `assets/engines.json` is an immutable list of versioned package records. The engine ZIPs and catalog must agree exactly. For a new release, generate offline archives first, then run `python publish_assets.py engines` against those trusted archives to prepare split runtime assets and model URLs. Assign new package versions and a fresh release tag for any changed bytes. Preserve existing records when updating the catalog. Rebuild the GUI after generating its catalog. Use `bundle.py gui`, `bundle.py app`, then `bundle.py setup` to package Studio and the installer. Upload the generated files in `release/v0.2.0` to the matching GitHub release. The loader accepts only compatible worker API versions and never replaces an existing version record during refresh. New architectures or incompatible Fish synthesis settings require a matching compiler update. The Japanese pack descriptor is `assets/ja-JP.json`. Additional languages require validated instructions, checker and Android playback support.
+The public installer uses `assets/engines-v3.json`. The previous catalog remains for older clients. Package identifiers track the engine, model and generation settings. Keep existing versions immutable within each catalog. For new package versions preserve previously released entries and pin all URLs, sizes and checksums. The current packaging script generates the initial 0.3.0 inventory from trusted offline archives. Publish only the matched assets listed in the [release checklist](PUBLISHING.md). The Japanese pack descriptor is `assets/ja-JP.json`. Additional languages require validated instructions, checker and Android playback support.
 
-For GUI development use `.venv/Scripts/python studio.py`. Output folders are `release/AniTTS Studio 0.2.0` and `release/Offline setup`.
+Use `.venv/Scripts/python studio.py` for GUI development. The build folders are `release/AniTTS Studio 0.3.0`, `release/Offline setup 0.3.0` and `release/v0.3.0`. Use a clean staging directory when rebuilding so existing managed engine versions are kept separate.
 
 For an optional local integration check, run `python tests/verify_export.py PATH_TO_SMALL_TEST_PROJECT` on a generated test project with up to 16 distinct clips. It simulates review in a temporary directory, validates the completed pack and discards the copy. Original decisions are untouched.
 

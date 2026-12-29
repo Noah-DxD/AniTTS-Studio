@@ -9,7 +9,7 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parent
-DEST = ROOT / "release" / "AniTTS Studio 0.2.0" / "runtime"
+DEST = ROOT / "release" / "AniTTS Studio 0.3.0" / "runtime"
 
 
 def copy(src, dest):

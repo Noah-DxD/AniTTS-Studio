@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from project import read, write
 
-STUDIO = "0.2.0"
+STUDIO = "0.3.0"
 DEFAULTS = {"fish": "1.0.0", "irodori": "5.0.0"}
 LANGUAGE = "ja-JP"
 

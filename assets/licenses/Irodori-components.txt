@@ -1,0 +1,498 @@
+Irodori 5.0.0 for Windows, Python 3.12
+Paths are relative to python/Lib/site-packages in the engine folder.
+PyTorch is fetched directly from its publisher.
+
+absl-py 2.4.0
+    absl_py-2.4.0.dist-info/licenses/LICENSE
+
+accelerate 1.13.0
+    accelerate-1.13.0.dist-info/licenses/LICENSE
+
+aiofiles 24.1.0
+    aiofiles-24.1.0.dist-info/licenses/LICENSE
+    aiofiles-24.1.0.dist-info/licenses/NOTICE
+
+aiohappyeyeballs 2.6.1
+    aiohappyeyeballs-2.6.1.dist-info/LICENSE
+
+aiohttp 3.13.3
+    aiohttp-3.13.3.dist-info/licenses/LICENSE.txt
+    aiohttp-3.13.3.dist-info/licenses/vendor/llhttp/LICENSE
+
+aiosignal 1.4.0
+    aiosignal-1.4.0.dist-info/licenses/LICENSE
+
+annotated-doc 0.0.4
+    annotated_doc-0.0.4.dist-info/licenses/LICENSE
+
+annotated-types 0.7.0
+    annotated_types-0.7.0.dist-info/licenses/LICENSE
+
+anyio 4.12.1
+    anyio-4.12.1.dist-info/licenses/LICENSE
+
+argbind 0.3.9
+    argbind-0.3.9.dist-info/licenses/LICENSE.md
+
+asttokens 3.0.1
+    asttokens-3.0.1.dist-info/licenses/LICENSE
+
+attrs 25.4.0
+    attrs-25.4.0.dist-info/licenses/LICENSE
+
+audioread 3.1.0
+    audioread-3.1.0.dist-info/licenses/LICENSE
+
+blinker 1.9.0
+    blinker-1.9.0.dist-info/LICENSE.txt
+
+brotli 1.2.0
+    brotli-1.2.0.dist-info/licenses/LICENSE
+
+certifi 2026.1.4
+    certifi-2026.1.4.dist-info/licenses/LICENSE
+
+cffi 2.0.0
+    cffi-2.0.0.dist-info/licenses/LICENSE
+
+charset-normalizer 3.4.4
+    charset_normalizer-3.4.4.dist-info/licenses/LICENSE
+
+click 8.4.2
+    click-8.4.2.dist-info/licenses/LICENSE.txt
+
+colorama 0.4.6
+    colorama-0.4.6.dist-info/licenses/LICENSE.txt
+
+contourpy 1.3.3
+    contourpy-1.3.3.dist-info/LICENSE
+
+cycler 0.12.1
+    cycler-0.12.1.dist-info/LICENSE
+
+dacvae 1.0.0
+    See dacvae-1.0.0.dist-info/METADATA and the package source.
+
+datasets 4.5.0
+    datasets-4.5.0.dist-info/LICENSE
+
+decorator 5.2.1
+    decorator-5.2.1.dist-info/LICENSE.txt
+
+descript-audiotools 0.7.2
+    See descript_audiotools-0.7.2.dist-info/METADATA and the package source.
+
+dill 0.4.0
+    dill-0.4.0.dist-info/LICENSE
+
+docstring_parser 0.17.0
+    docstring_parser-0.17.0.dist-info/licenses/LICENSE.md
+
+einops 0.8.2
+    einops-0.8.2.dist-info/licenses/LICENSE
+
+executing 2.2.1
+    executing-2.2.1.dist-info/LICENSE.txt
+
+fastapi 0.129.2
+    fastapi-0.129.2.dist-info/licenses/LICENSE
+
+ffmpy 1.0.0
+    See ffmpy-1.0.0.dist-info/METADATA and the package source.
+
+filelock 3.20.3
+    filelock-3.20.3.dist-info/licenses/LICENSE
+
+fire 0.7.1
+    fire-0.7.1.dist-info/licenses/LICENSE
+
+Flask 3.1.3
+    flask-3.1.3.dist-info/licenses/LICENSE.txt
+
+flatten-dict 0.4.2
+    flatten_dict-0.4.2.dist-info/LICENSE
+
+fonttools 4.61.1
+    fonttools-4.61.1.dist-info/licenses/LICENSE
+    fonttools-4.61.1.dist-info/licenses/LICENSE.external
+
+frozenlist 1.8.0
+    frozenlist-1.8.0.dist-info/licenses/LICENSE
+
+fsspec 2025.10.0
+    fsspec-2025.10.0.dist-info/licenses/LICENSE
+
+gitdb 4.0.12
+    gitdb-4.0.12.dist-info/LICENSE
+
+GitPython 3.1.46
+    gitpython-3.1.46.dist-info/licenses/LICENSE
+
+gradio 6.6.0
+    gradio-6.6.0.dist-info/licenses/LICENSE
+
+gradio_client 2.1.0
+    See gradio_client-2.1.0.dist-info/METADATA and the package source.
+
+groovy 0.1.2
+    groovy-0.1.2.dist-info/licenses/LICENSE
+
+grpcio 1.78.0
+    grpcio-1.78.0.dist-info/licenses/LICENSE
+
+h11 0.16.0
+    h11-0.16.0.dist-info/licenses/LICENSE.txt
+
+hf-xet 1.5.1
+    hf_xet-1.5.1.dist-info/licenses/LICENSE
+
+httpcore 1.0.9
+    httpcore-1.0.9.dist-info/licenses/LICENSE.md
+
+httpx 0.28.1
+    httpx-0.28.1.dist-info/licenses/LICENSE.md
+
+huggingface_hub 1.23.0
+    huggingface_hub-1.23.0.dist-info/licenses/LICENSE
+
+idna 3.11
+    idna-3.11.dist-info/licenses/LICENSE.md
+
+importlib_resources 6.5.2
+    importlib_resources-6.5.2.dist-info/LICENSE
+
+ipython 9.10.0
+    ipython-9.10.0.dist-info/licenses/COPYING.rst
+    ipython-9.10.0.dist-info/licenses/LICENSE
+
+ipython_pygments_lexers 1.1.1
+    ipython_pygments_lexers-1.1.1.dist-info/LICENSE
+
+itsdangerous 2.2.0
+    itsdangerous-2.2.0.dist-info/LICENSE.txt
+
+jedi 0.19.2
+    jedi-0.19.2.dist-info/LICENSE.txt
+
+Jinja2 3.1.6
+    jinja2-3.1.6.dist-info/licenses/LICENSE.txt
+
+joblib 1.5.3
+    joblib-1.5.3.dist-info/licenses/LICENSE.txt
+
+julius 0.2.7
+    julius-0.2.7.dist-info/licenses/LICENSE
+
+kiwisolver 1.4.9
+    kiwisolver-1.4.9.dist-info/licenses/LICENSE
+
+lazy_loader 0.4
+    lazy_loader-0.4.dist-info/LICENSE.md
+
+librosa 0.11.0
+    librosa-0.11.0.dist-info/LICENSE.md
+
+llvmlite 0.46.0
+    llvmlite-0.46.0.dist-info/licenses/LICENSE
+    llvmlite-0.46.0.dist-info/licenses/LICENSE.thirdparty
+
+Markdown 3.10.2
+    markdown-3.10.2.dist-info/licenses/LICENSE.md
+
+markdown-it-py 4.0.0
+    markdown_it_py-4.0.0.dist-info/licenses/LICENSE
+    markdown_it_py-4.0.0.dist-info/licenses/LICENSE.markdown-it
+
+markdown2 2.5.4
+    markdown2-2.5.4.dist-info/LICENSE.txt
+
+MarkupSafe 3.0.3
+    markupsafe-3.0.3.dist-info/licenses/LICENSE.txt
+
+matplotlib 3.10.8
+    matplotlib-3.10.8.dist-info/LICENSE
+
+matplotlib-inline 0.2.1
+    matplotlib_inline-0.2.1.dist-info/licenses/LICENSE
+
+mdurl 0.1.2
+    mdurl-0.1.2.dist-info/LICENSE
+
+mpmath 1.3.0
+    mpmath-1.3.0.dist-info/LICENSE
+
+msgpack 1.1.2
+    msgpack-1.1.2.dist-info/licenses/COPYING
+
+multidict 6.7.1
+    multidict-6.7.1.dist-info/licenses/LICENSE
+
+multiprocess 0.70.18
+    multiprocess-0.70.18.dist-info/licenses/COPYING
+    multiprocess-0.70.18.dist-info/licenses/LICENSE
+
+networkx 3.6.1
+    networkx-3.6.1.dist-info/licenses/LICENSE.txt
+
+numba 0.63.1
+    numba-0.63.1.dist-info/licenses/LICENSE
+    numba-0.63.1.dist-info/licenses/LICENSES.third-party
+
+numpy 2.3.5
+    numpy-2.3.5.dist-info/LICENSE.txt
+
+orjson 3.11.7
+    orjson-3.11.7.dist-info/licenses/LICENSE-APACHE
+    orjson-3.11.7.dist-info/licenses/LICENSE-MIT
+    orjson-3.11.7.dist-info/licenses/LICENSE-MPL-2.0
+
+packaging 26.0
+    packaging-26.0.dist-info/licenses/LICENSE
+    packaging-26.0.dist-info/licenses/LICENSE.APACHE
+    packaging-26.0.dist-info/licenses/LICENSE.BSD
+
+pandas 3.0.0
+    pandas-3.0.0.dist-info/LICENSE
+
+parso 0.8.6
+    parso-0.8.6.dist-info/licenses/LICENSE.txt
+
+peft 0.20.0
+    peft-0.20.0.dist-info/LICENSE
+
+pillow 12.1.1
+    pillow-12.1.1.dist-info/licenses/LICENSE
+
+pip 26.3.1
+    pip-26.3.1.dist-info/licenses/LICENSE.txt
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/certifi/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/distro/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/msgpack/COPYING
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/pygments/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/requests/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/rich/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/tomli/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/truststore/LICENSE
+    pip-26.3.1.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt
+
+platformdirs 4.5.1
+    platformdirs-4.5.1.dist-info/licenses/LICENSE
+
+pooch 1.9.0
+    pooch-1.9.0.dist-info/licenses/LICENSE.txt
+
+prompt_toolkit 3.0.52
+    prompt_toolkit-3.0.52.dist-info/licenses/LICENSE
+
+propcache 0.4.1
+    propcache-0.4.1.dist-info/licenses/LICENSE
+    propcache-0.4.1.dist-info/licenses/NOTICE
+
+protobuf 3.19.6
+    protobuf-3.19.6.dist-info/LICENSE
+
+psutil 7.2.2
+    psutil-7.2.2.dist-info/LICENSE
+
+pure_eval 0.2.3
+    pure_eval-0.2.3.dist-info/LICENSE.txt
+
+pyaml 26.2.1
+    pyaml-26.2.1.dist-info/licenses/COPYING
+
+pyarrow 23.0.0
+    See pyarrow-23.0.0.dist-info/METADATA and the package source.
+
+pycparser 3.0
+    pycparser-3.0.dist-info/licenses/LICENSE
+
+pydantic 2.12.5
+    pydantic-2.12.5.dist-info/licenses/LICENSE
+
+pydantic_core 2.41.5
+    pydantic_core-2.41.5.dist-info/licenses/LICENSE
+
+pydub 0.25.1
+    pydub-0.25.1.dist-info/LICENSE
+
+Pygments 2.19.2
+    pygments-2.19.2.dist-info/licenses/LICENSE
+
+pyloudnorm 0.2.0
+    pyloudnorm-0.2.0.dist-info/licenses/LICENSE
+
+pyparsing 3.3.2
+    pyparsing-3.3.2.dist-info/licenses/LICENSE
+
+pystoi 0.4.1
+    pystoi-0.4.1.dist-info/LICENSE
+
+python-dateutil 2.9.0.post0
+    python_dateutil-2.9.0.post0.dist-info/LICENSE
+
+python-multipart 0.0.22
+    python_multipart-0.0.22.dist-info/licenses/LICENSE.txt
+
+pytz 2025.2
+    pytz-2025.2.dist-info/LICENSE.txt
+
+PyYAML 6.0.3
+    pyyaml-6.0.3.dist-info/licenses/LICENSE
+
+randomname 0.2.1
+    randomname-0.2.1.dist-info/licenses/LICENSE
+
+regex 2026.1.15
+    regex-2026.1.15.dist-info/licenses/LICENSE.txt
+
+requests 2.32.5
+    requests-2.32.5.dist-info/licenses/LICENSE
+
+rich 14.3.2
+    rich-14.3.2.dist-info/LICENSE
+
+safehttpx 0.1.7
+    safehttpx-0.1.7.dist-info/licenses/LICENSE
+
+safetensors 0.7.0
+    safetensors-0.7.0.dist-info/licenses/LICENSE
+
+scikit-learn 1.8.0
+    scikit_learn-1.8.0.dist-info/licenses/COPYING
+
+scipy 1.17.0
+    scipy-1.17.0.dist-info/LICENSE.txt
+
+semantic-version 2.10.0
+    semantic_version-2.10.0.dist-info/LICENSE
+
+sentencepiece 0.2.3
+    See sentencepiece-0.2.3.dist-info/METADATA and the package source.
+
+sentry-sdk 2.53.0
+    sentry_sdk-2.53.0.dist-info/licenses/LICENSE
+
+setuptools 82.0.0
+    setuptools-82.0.0.dist-info/licenses/LICENSE
+
+shellingham 1.5.4
+    shellingham-1.5.4.dist-info/LICENSE
+
+silentcipher 1.0.5
+    silentcipher-1.0.5.dist-info/licenses/LICENSE
+
+six 1.17.0
+    six-1.17.0.dist-info/LICENSE
+
+smmap 5.0.2
+    smmap-5.0.2.dist-info/LICENSE
+
+soundfile 0.13.1
+    soundfile-0.13.1.dist-info/LICENSE
+
+soxr 1.0.0
+    soxr-1.0.0.dist-info/licenses/COPYING.LGPL
+    soxr-1.0.0.dist-info/licenses/LICENSE-libsoxr.txt
+    soxr-1.0.0.dist-info/licenses/LICENSE-PFFFT.txt
+    soxr-1.0.0.dist-info/licenses/LICENSE.txt
+
+stack-data 0.6.3
+    stack_data-0.6.3.dist-info/LICENSE.txt
+
+starlette 0.52.1
+    starlette-0.52.1.dist-info/licenses/LICENSE.md
+
+sympy 1.14.0
+    sympy-1.14.0.dist-info/licenses/LICENSE
+
+tensorboard 2.20.0
+    tensorboard-2.20.0.dist-info/licenses/LICENSE
+
+tensorboard-data-server 0.7.2
+    See tensorboard_data_server-0.7.2.dist-info/METADATA and the package source.
+
+termcolor 3.3.0
+    termcolor-3.3.0.dist-info/licenses/COPYING.txt
+
+threadpoolctl 3.6.0
+    threadpoolctl-3.6.0.dist-info/licenses/LICENSE
+
+tokenizers 0.22.2
+    See tokenizers-0.22.2.dist-info/METADATA and the package source.
+
+tomlkit 0.13.3
+    tomlkit-0.13.3.dist-info/LICENSE
+
+torch 2.10.0+cu128
+    torch-2.10.0+cu128.dist-info/LICENSE
+    torch-2.10.0+cu128.dist-info/NOTICE
+
+torch-stoi 0.2.3
+    torch_stoi-0.2.3.dist-info/LICENSE
+
+torchao 0.16.0
+    torchao-0.16.0.dist-info/licenses/LICENSE
+
+torchaudio 2.10.0+cu128
+    torchaudio-2.10.0+cu128.dist-info/licenses/LICENSE
+
+torchcodec 0.10.0
+    torchcodec-0.10.0.dist-info/licenses/LICENSE
+
+torchdata 0.11.0
+    torchdata-0.11.0.dist-info/LICENSE
+
+tqdm 4.67.3
+    See tqdm-4.67.3.dist-info/METADATA and the package source.
+
+traitlets 5.14.3
+    traitlets-5.14.3.dist-info/licenses/LICENSE
+
+transformers 5.12.1
+    transformers-5.12.1.dist-info/licenses/LICENSE
+
+typer 0.24.1
+    typer-0.24.1.dist-info/licenses/LICENSE
+
+typing-inspection 0.4.2
+    typing_inspection-0.4.2.dist-info/licenses/LICENSE
+
+typing_extensions 4.15.0
+    typing_extensions-4.15.0.dist-info/licenses/LICENSE
+
+tzdata 2025.3
+    tzdata-2025.3.dist-info/licenses/LICENSE
+    tzdata-2025.3.dist-info/licenses/licenses/LICENSE_APACHE
+
+urllib3 2.6.3
+    urllib3-2.6.3.dist-info/licenses/LICENSE.txt
+
+uvicorn 0.41.0
+    uvicorn-0.41.0.dist-info/licenses/LICENSE.md
+
+wandb 0.25.0
+    wandb-0.25.0.dist-info/licenses/LICENSE
+
+wcwidth 0.6.0
+    wcwidth-0.6.0.dist-info/licenses/LICENSE
+
+Werkzeug 3.1.5
+    werkzeug-3.1.5.dist-info/licenses/LICENSE.txt
+
+xxhash 3.6.0
+    xxhash-3.6.0.dist-info/licenses/LICENSE
+
+yarl 1.22.0
+    yarl-1.22.0.dist-info/licenses/LICENSE
+    yarl-1.22.0.dist-info/licenses/NOTICE

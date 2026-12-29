@@ -1,21 +1,15 @@
 """Desktop controls for explicit package changes and resuming interrupted transfers."""
 from pathlib import Path
 from PySide6.QtCore import QThread, Signal
-from PySide6.QtWidgets import QDialog, QFileDialog, QLineEdit, QMessageBox, QProgressBar, QScrollArea, QWidget
+from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox, QProgressBar, QScrollArea, QWidget
 
 from design import box,row,button,card,label
+from terms import confirm, notices
+from prerequisites import requirements
 from downloads import Network, Paused, Transfer, catalog
 from versions import active, installed, location, number, compatible, select, remove, using
 
-BUNDLED = Path(__file__).resolve().parent / "assets/engines.json"
-
-
-def access():
-    field = QLineEdit()
-    field.setEchoMode(QLineEdit.Password)
-    field.setPlaceholderText("GitHub token if not signed in with GitHub CLI")
-    field.setToolTip("Use Contents read access for Noah-DxD/AniTTS-Studio only. The token stays in memory.")
-    return field
+BUNDLED = Path(__file__).resolve().parent / "assets/engines-v3.json"
 
 
 class Task(QThread):
@@ -39,7 +33,7 @@ class Manager(QDialog):
     def __init__(self,parent,runtime,data,kit=None):
         super().__init__(parent)
         self.runtime,self.data,self.kit = runtime,data,kit
-        self.saved = data / "engines.json"
+        self.saved = data / "engines-v3.json"
         self.history = data / "Projects"
         self.task = None
         self.setWindowTitle("Downloads and engine versions")
@@ -49,8 +43,8 @@ class Manager(QDialog):
         area.addWidget(label("Engine manager","title"))
         area.addWidget(label("New projects use the active version. Existing projects keep their original engine. Updates are optional.","body",True))
         tools = row()
-        self.token = access()
-        tools.addWidget(self.token,1)
+        tools.addWidget(button("Licenses and privacy", lambda: notices(self), "link"))
+        tools.addStretch()
         self.check = button("Check for updates",self.refresh)
         self.offline = button("Offline kit",self.choose)
         tools.addWidget(self.check)
@@ -59,7 +53,7 @@ class Manager(QDialog):
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         area.addWidget(self.scroll,1)
-        self.status = label("Checks use your GitHub CLI login or a read-only token. Studio does not save tokens.","small",True)
+        self.status = label("Downloads are verified automatically. You can pause a download and resume it later.","small",True)
         area.addWidget(self.status)
         self.bar = QProgressBar()
         self.bar.hide()
@@ -116,7 +110,8 @@ class Manager(QDialog):
                     if local:
                         title += " offline"
                     line.addWidget(button(title,lambda p=pkg:self.download(p),"primary"))
-                    detail = f"{pkg['offline']['unpacked']/1e9:.2f} GB installed"
+                    size, download, _ = requirements(pkg, self.kit, self.cache)
+                    detail = f"{size/1e9:.2f} GB installed   ·   {download/1e9:.2f} GB to download"
                 else:
                     detail = "Requires a compatible Studio update"
                 if pkg:
@@ -157,11 +152,13 @@ class Manager(QDialog):
             self.status.setText("Download cache cleared.")
 
     def refresh(self):
-        net = Network(self.token.text())
+        net = Network()
         self.start(lambda task:net.refresh(BUNDLED,self.saved),"Checking GitHub for updates…")
 
     def download(self,pkg):
-        net = Network(self.token.text())
+        if not confirm(self, [pkg["engine"]]):
+            return
+        net = Network()
         def run(task):
             tx=Transfer(self.cache,task.progress.emit,task.isInterruptionRequested,net)
             tx.install(pkg,self.runtime,self.kit)
@@ -181,7 +178,7 @@ class Manager(QDialog):
         self.bar.setVisible(flag)
         self.bar.setValue(0)
         self.cancel.setVisible(flag)
-        for control in (self.offline,self.token,self.check,self.done_btn,self.scroll,self.clear):
+        for control in (self.offline,self.check,self.done_btn,self.scroll,self.clear):
             control.setEnabled(not flag)
 
     def pause(self):

@@ -1,4 +1,4 @@
-"""Build the GUI or assemble a private, offline Windows setup kit."""
+"""Build Studio, the local offline kit and the public installer."""
 import argparse
 import hashlib
 import json
@@ -10,8 +10,8 @@ import sys
 import zipfile
 
 HOME = Path(__file__).resolve().parent
-APP = HOME / "release" / "AniTTS Studio 0.2.0"
-KIT = HOME / "release" / "Offline setup"
+APP = HOME / "release" / "AniTTS Studio 0.3.0"
+KIT = HOME / "release" / "Offline setup 0.3.0"
 BUILD = HOME / "build"
 PARTS = {"fish": "Fish", "irodori": "Irodori", "app": "Studio"}
 RUNTIME = APP / "runtime"
@@ -26,6 +26,8 @@ def freeze(installer=False):
         raise RuntimeError("Unable to write the icon.")
     name = "AniTTS Studio Setup" if installer else "AniTTS Studio"
     data = ["--add-data", f"{HOME / 'assets'}{os.pathsep}assets"]
+    for doc in ("NOTICE", "THIRD_PARTY_NOTICES.md"):
+        data.extend(["--add-data", f"{HOME / doc}{os.pathsep}."])
     if installer:
         data.extend(["--add-data", f"{BUILD / 'base.json'}{os.pathsep}."])
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed",
@@ -37,7 +39,7 @@ def freeze(installer=False):
     if installer:
         KIT.mkdir(exist_ok=True, parents=True)
         shutil.copy2(BUILD / "frozen" / (name + ".exe"), KIT / (name + ".exe"))
-        public = HOME / "release" / "v0.2.0"
+        public = HOME / "release" / "v0.3.0"
         public.mkdir(parents=True,exist_ok=True)
         shutil.copy2(KIT/(name+".exe"),public/"AniTTS-Studio-Setup.exe")
         return
@@ -46,7 +48,8 @@ def freeze(installer=False):
     scripts.mkdir(exist_ok=True, parents=True)
     for path in [*sorted((HOME / "worker").glob("*.py")), HOME / "worker/model-int8.json", HOME / "project.py", HOME / "versions.py"]:
         shutil.copy2(path, scripts / path.name)
-    shutil.copy2(HOME / "README.md", APP / "README.md")
+    for doc in ("README.md", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"):
+        shutil.copy2(HOME / doc, APP / doc)
 
 
 def archive(package):
@@ -54,7 +57,7 @@ def archive(package):
     out = KIT / (PARTS[package] + ".zip")
     tmp = out.with_suffix(".part")
     folders = [RUNTIME / package] if package != "app" else [
-        APP / "_internal", APP / "AniTTS Studio.exe", APP / "README.md",
+        APP / "_internal", APP / "AniTTS Studio.exe", APP / "README.md", APP / "LICENSE", APP / "NOTICE", APP / "THIRD_PARTY_NOTICES.md",
         *(RUNTIME / part for part in ["bin","java","lib","libs","python","scripts","sensevoice"])]
     size = 0
     with zipfile.ZipFile(tmp, "w", allowZip64=True, compresslevel=1) as z:
@@ -84,10 +87,14 @@ if __name__ == "__main__":
     parser.add_argument("step", choices=["gui", "setup", "all", *PARTS])
     step = parser.parse_args().step
     BUILD.mkdir(exist_ok=True)
+    if step == "all":
+        for engine in ("fish", "irodori"):
+            archive(engine)
+        subprocess.run([sys.executable,"publish_assets.py","engines"],check=True)
     if step in ("gui", "all"):
         freeze()
     for part in PARTS:
-        if step in (part, "all"):
+        if step == part or (step == "all" and part == "app"):
             archive(part)
     if step in ("setup","all"):
         subprocess.run([sys.executable,"publish_assets.py","app"],check=True)

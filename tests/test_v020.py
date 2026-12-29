@@ -13,7 +13,7 @@ from project import write, read
 from versions import active, installed, pinned, select, remove, version_dir
 
 ROOT=Path(__file__).resolve().parents[1]
-BUNDLE=ROOT/"assets/engines.json"
+BUNDLE=ROOT/"assets/engines-v3.json"
 
 
 def digest(b):

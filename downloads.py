@@ -1,8 +1,7 @@
-"""Resumable content-addressed downloads. GitHub credentials stay on the API host."""
+"""Resumable downloads from public, pinned sources. No account or CLI needed."""
 import hashlib
 import http.client
 import json
-import subprocess
 from pathlib import Path
 import re
 import shutil
@@ -14,9 +13,11 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 import zipfile
 
 from project import read, write, sha
+from prerequisites import check_space, external, extract
 from versions import compatible, number, DEFAULTS, version_dir, select
 
-API = "https://api.github.com/repos/Noah-DxD/AniTTS-Studio"
+RELEASES = "https://github.com/Noah-DxD/AniTTS-Studio/releases/download"
+CATALOG = "https://raw.githubusercontent.com/Noah-DxD/AniTTS-Studio/main/assets/engines-v3.json"
 BLOCK = 1 << 20
 
 
@@ -46,6 +47,9 @@ def validate(doc):
             raise ValueError("Invalid hardware requirements")
         if not re.fullmatch("[0-9a-f]{40}", pkg["revision"]) or not pkg["config"]:
             raise ValueError("Missing model information")
+        archive = pkg.get("archive", {})
+        if archive.get("external", []) not in ([], ["torch"]) or (engine != "irodori" and archive.get("external")):
+            raise ValueError("Unknown runtime requirement")
         if engine == "irodori":
             for field in ("code", "codec"):
                 if not re.fullmatch("[0-9a-f]{40}", pkg[field]):
@@ -82,66 +86,29 @@ class SecureRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-class GitHubResponse:
-    """Use an existing gh login for this repository without reading the user's token."""
-    def __init__(self,url,accept,offset):
-        args = ["gh","api","--hostname","github.com","--include",url.removeprefix("https://api.github.com/"),
-                "-H","Accept: "+accept]
-        if offset:
-            args.extend(["-H",f"Range: bytes={offset}-"])
-        self.proc = subprocess.Popen(args,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
-                                     creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-        self.read = self.proc.stdout.read
-        line = self.proc.stdout.readline(1024)
-        if not re.match(rb"HTTP/\S+ 20[06]\b", line):
-            self.close()
-            raise ValueError("Check your GitHub CLI login and repository access, enter a read-only token, or use the offline kit.")
-        self.status = int(line.split()[1])
-        self.headers = http.client.parse_headers(self.proc.stdout)
-
-    def close(self):
-        self.proc.stdout.close()
-        try:
-            self.proc.wait(timeout=2)
-        except subprocess.TimeoutExpired:
-            self.proc.terminate()
-            self.proc.wait()
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self,*args):
-        self.close()
-
-
 class Network:
-    def __init__(self, token=""):
-        self.token = token.strip()
-        self.releases = {}
+    def __init__(self):
         self.opener = build_opener(SecureRedirect())
 
-    def open(self, url, offset=0, accept="application/octet-stream"):
-        if url.startswith(API+"/") and not self.token and shutil.which("gh"):
-            return GitHubResponse(url,accept,offset)
-        req = Request(url, headers={"Accept":accept,"User-Agent":"AniTTS-Studio","Accept-Encoding":"identity"})
+    def open(self, url, offset=0):
+        if urlparse(url).scheme != "https":
+            raise ValueError("Expected HTTPS")
+        req = Request(url, headers={"User-Agent":"AniTTS-Studio","Accept-Encoding":"identity"})
         if offset:
             req.add_header("Range", f"bytes={offset}-")
-        if self.token and url.startswith(API+"/"):
-            req.add_unredirected_header("Authorization", "Bearer "+self.token)
         try:
-            return self.opener.open(req,timeout=40)
+            return self.opener.open(req, timeout=60)
         except HTTPError as exc:
-            if exc.code in (401,403,404) and url.startswith(API+"/"):
-                raise ValueError("GitHub could not access this private release. Enter a token with read-only Contents access to AniTTS-Studio or use the offline kit.") from None
+            if exc.code in (401,403,404) and (url.startswith(RELEASES+"/") or url == CATALOG):
+                raise ValueError("This release is unavailable on GitHub. Try again later or use the matching offline kit.") from None
             raise
 
-    def metadata(self, suffix):
-        with self.open(API+suffix, accept="application/vnd.github.raw+json" if "/contents/" in suffix
-                       else "application/vnd.github+json") as stream:
+    def metadata(self, url):
+        with self.open(url) as stream:
             return json.loads(stream.read(4 << 20))
 
     def refresh(self, bundled, saved):
-        data = self.metadata("/contents/assets/engines.json?ref=main")
+        data = self.metadata(CATALOG)
         old = catalog(bundled, saved)
         for key, pkg in validate(data).items():
             if key in old and old[key] != pkg:
@@ -151,14 +118,9 @@ class Network:
         return old
 
     def asset(self, tag, name):
-        if not re.fullmatch(r"[\w.-]+", tag):
-            raise ValueError("Invalid release tag")
-        if tag not in self.releases:
-            release = self.metadata("/releases/tags/"+tag)
-            self.releases[tag] = {a["name"]: int(a["id"]) for a in release["assets"]}
-        if name not in self.releases[tag]:
-            raise ValueError("GitHub release is missing "+name)
-        return API+"/releases/assets/"+str(self.releases[tag][name])
+        if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or "/" in safe_name(name):
+            raise ValueError("Invalid release path")
+        return f"{RELEASES}/{tag}/{name}"
 
 
 class Transfer:
@@ -264,10 +226,12 @@ class Transfer:
             archive = pkg.get("archive",{})
             parts = archive.get("parts",[])
             files = pkg.get("files",[])
-            total = sum(v["size"] for v in parts+files)
+            keys = archive.get("external", [])
+            sources = parts + files + [external(k) for k in keys]
+            total = sum(v["size"] for v in sources)
             count = 0
             paths = []
-            for part in parts + files:
+            for part in sources:
                 paths.append(self.fetch(part,archive.get("tag") if "asset" in part else None,
                                         74*count/total,74*part["size"]/total))
                 count += part["size"]
@@ -278,8 +242,11 @@ class Transfer:
                         with part.open("rb") as stream:
                             shutil.copyfileobj(stream, combined, BLOCK)
                     combined.seek(0)
-                    self.unpack(combined,target,"",info["unpacked"]-sum(f["size"] for f in files))
-            for meta, path in zip(files,paths[len(parts):],strict=True):
+                    self.unpack(combined,target,"",archive.get("unpacked",info["unpacked"]-sum(f["size"] for f in files)))
+            for key, path in zip(keys, paths[len(parts)+len(files):], strict=True):
+                self.update("Installing "+external(key)["path"],98,True)
+                extract(key, path, target, self.check)
+            for meta, path in zip(files,paths[len(parts):len(parts)+len(files)],strict=True):
                 out = target / safe_name(meta["path"])
                 out.parent.mkdir(parents=True,exist_ok=True)
                 with out.open("xb") as dst, path.open("rb") as src:
@@ -306,9 +273,7 @@ class Transfer:
         if dest.exists():
             raise ValueError("This version is already present.")
         dest.parent.mkdir(parents=True, exist_ok=True)
-        needed = pkg["offline"]["unpacked"]
-        if shutil.disk_usage(runtime).free < needed + (256 << 20):
-            raise ValueError("Insufficient installation space")
+        check_space([pkg],runtime,kit,self.cache)
         with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
             stage = Path(tmp)/"stage"
             self.materialize(pkg,stage,kit)

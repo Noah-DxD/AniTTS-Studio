@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "minStudio": "0.3.0",
+      "languages": [
+        "ja-JP"
+      ],
+      "api": 1,
+      "engine": "irodori",
+      "version": "5.0.0",
+      "label": "Irodori v5 Small",
+      "devices": [
+        "cpu",
+        "cuda"
+      ],
+      "vramMiB": 7900,
+      "offline": {
+        "name": "Irodori.zip",
+        "size": 9885536005,
+        "sha256": "118971389121310081112d7c546bd182ba66483c628c7343e70c4bc5a5bd7b98",
+        "unpacked": 10612808455
+      },
+      "files": [
+        {
+          "path": "hf/hub/models--Sony--SilentCipher/snapshots/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/config.json",
+          "url": "https://huggingface.co/Sony/SilentCipher/resolve/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/config.json",
+          "size": 51,
+          "sha256": "6b73e5050cbb9e057f591d7fa0f206f65944318964b3033fd46e56b225cf36e1"
+        },
+        {
+          "path": "hf/hub/models--Sony--SilentCipher/snapshots/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/README.md",
+          "url": "https://huggingface.co/Sony/SilentCipher/resolve/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/README.md",
+          "size": 7794,
+          "sha256": "105f2bccec31749d64f6159fc1f4df67cbd174e2c7ac9d6c27077f2393e27af8"
+        },
+        {
+          "path": "hf/hub/models--Sony--SilentCipher/snapshots/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/dec_c.ckpt",
+          "url": "https://huggingface.co/Sony/SilentCipher/resolve/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/dec_c.ckpt",
+          "size": 2008794,
+          "sha256": "c23b57635172b2fbd3a8531d15ba76b5885a10d0fe902ccb823c521c56041b33"
+        },
+        {
+          "path": "hf/hub/models--Sony--SilentCipher/snapshots/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/dec_m_0.ckpt",
+          "url": "https://huggingface.co/Sony/SilentCipher/resolve/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/dec_m_0.ckpt",
+          "size": 9554818,
+          "sha256": "829540c058270d29788f05294894d45bf436e44add0e1099422242ebb94b7088"
+        },
+        {
+          "path": "hf/hub/models--Sony--SilentCipher/snapshots/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/enc_c.ckpt",
+          "url": "https://huggingface.co/Sony/SilentCipher/resolve/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/enc_c.ckpt",
+          "size": 184765,
+          "sha256": "ff64f80d2391fdfc888e4103c499be4a2c958e59626587a1eab6db93204814c7"
+        },
+        {
+          "path": "hf/hub/models--Sony--SilentCipher/snapshots/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/hparams.yaml",
+          "url": "https://huggingface.co/Sony/SilentCipher/resolve/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/hparams.yaml",
+          "size": 1474,
+          "sha256": "27735fd4db0c00c29fef7af872ad1e5efe854e48d530a86c75beac2b87f09ce3"
+        },
+        {
+          "path": "hf/hub/models--Sony--SilentCipher/snapshots/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/opt.ckpt",
+          "url": "https://huggingface.co/Sony/SilentCipher/resolve/a1c4d021905e0dc5b24be5f68db5fc4dba410ee1/44_1_khz/73999_iteration/opt.ckpt",
+          "size": 23448174,
+          "sha256": "f129597d7b5459be0455c43d9df12b6a842cbb95344024ebe297fb2516cfd6d1"
+        },
+        {
+          "path": "hf/hub/models--Aratako--Semantic-DACVAE-Japanese-32dim/snapshots/2ad9673b0a5e8c81a387e50fe5a83b5d9af97444/README.md",
+          "url": "https://huggingface.co/Aratako/Semantic-DACVAE-Japanese-32dim/resolve/2ad9673b0a5e8c81a387e50fe5a83b5d9af97444/README.md",
+          "size": 5298,
+          "sha256": "f33c7a2afcce463b47cf62fa651633b52d30018b4ebe11351930dffcf5683a7a"
+        },
+        {
+          "path": "hf/hub/models--Aratako--Semantic-DACVAE-Japanese-32dim/snapshots/2ad9673b0a5e8c81a387e50fe5a83b5d9af97444/weights.pth",
+          "url": "https://huggingface.co/Aratako/Semantic-DACVAE-Japanese-32dim/resolve/2ad9673b0a5e8c81a387e50fe5a83b5d9af97444/weights.pth",
+          "size": 429620065,
+          "sha256": "db120339c5ee7eca1912cdf29bc612b947a0808e69c3cebfb4936b45a762c1d5"
+        },
+        {
+          "path": "hf/hub/models--Aratako--Irodori-TTS-v5-Small/snapshots/041d283300abd513046421c706165700e0b2c1dd/model.safetensors",
+          "url": "https://huggingface.co/Aratako/Irodori-TTS-v5-Small/resolve/041d283300abd513046421c706165700e0b2c1dd/model.safetensors",
+          "size": 4747968826,
+          "sha256": "2f586748437a555f8d319b4c9b80c17563a50542715a6565ac351022c35ba718"
+        },
+        {
+          "path": "hf/hub/models--Aratako--Irodori-TTS-v5-Small/snapshots/041d283300abd513046421c706165700e0b2c1dd/README.md",
+          "url": "https://huggingface.co/Aratako/Irodori-TTS-v5-Small/resolve/041d283300abd513046421c706165700e0b2c1dd/README.md",
+          "size": 24314,
+          "sha256": "f1eda1c73812d5116e28f0fc3d8ef7a52a64c9d6d931cb8a3919e8b74dbd69d4"
+        },
+        {
+          "path": "hf/hub/models--Aratako--Irodori-TTS-v5-Small/snapshots/041d283300abd513046421c706165700e0b2c1dd/tokenizer/tokenizer.json",
+          "url": "https://huggingface.co/Aratako/Irodori-TTS-v5-Small/resolve/041d283300abd513046421c706165700e0b2c1dd/tokenizer/tokenizer.json",
+          "size": 6721090,
+          "sha256": "49db3a9c8fd42d33e573900414a3533867ba50119853cea8efeca9c451b2d785"
+        },
+        {
+          "path": "hf/hub/models--Aratako--Irodori-TTS-v5-Small/snapshots/041d283300abd513046421c706165700e0b2c1dd/tokenizer/tokenizer_config.json",
+          "url": "https://huggingface.co/Aratako/Irodori-TTS-v5-Small/resolve/041d283300abd513046421c706165700e0b2c1dd/tokenizer/tokenizer_config.json",
+          "size": 928,
+          "sha256": "f099107fde98d0c2d77a759f0f0212ae941ae2c55251be1f95147e0d0a9dc877"
+        }
+      ],
+      "config": "irodori-v5-small-rf40-fp32-v1",
+      "code": "f3c7855777276a46fc8114034226fb2288b53424",
+      "codec": "2ad9673b0a5e8c81a387e50fe5a83b5d9af97444",
+      "revision": "041d283300abd513046421c706165700e0b2c1dd",
+      "archive": {
+        "tag": "v0.3.0",
+        "parts": [
+          {
+            "asset": "Irodori-5.0.0.zip.001",
+            "size": 100663296,
+            "sha256": "4c73b99352d4af43f4b10e0c932a22302eac3143b260ce3356010bcb3dc36e19"
+          },
+          {
+            "asset": "Irodori-5.0.0.zip.002",
+            "size": 100663296,
+            "sha256": "70e3151015620eeefe358e10f83d02f8c62085203f50408192f38bc07d8a7670"
+          },
+          {
+            "asset": "Irodori-5.0.0.zip.003",
+            "size": 100663296,
+            "sha256": "d4de0197a4f48940137a5560326acf8af391e8cb6a5e1d93ecc2789fd30aacf9"
+          },
+          {
+            "asset": "Irodori-5.0.0.zip.004",
+            "size": 19682114,
+            "sha256": "377e2da62abd160b932158a053048a270a1a84d9c40e1b3f9cdc298aacbc1d57"
+          }
+        ],
+        "unpacked": 866959383,
+        "external": [
+          "torch"
+        ]
+      },
+      "installed": 10612808097
+    },
+    {
+      "minStudio": "0.3.0",
+      "languages": [
+        "ja-JP"
+      ],
+      "api": 1,
+      "engine": "fish",
+      "version": "1.0.0",
+      "label": "Fish S1 Mini",
+      "devices": [
+        "cpu"
+      ],
+      "offline": {
+        "name": "Fish.zip",
+        "size": 3622548053,
+        "sha256": "472977c0f3724fe44d11f2a6bf43ef23042237d311a03e7b574c6a1b432ee34f",
+        "unpacked": 3660372255
+      },
+      "revision": "d4190d8a5741586f4e4253ff358e8d5e90c33bb5",
+      "config": "s1mini-d4190d8-v1",
+      "files": [
+        {
+          "path": "dac_decoder.onnx",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/dac_decoder.onnx",
+          "size": 2903379,
+          "sha256": "a6beea569bcb7845a22d3bc81bcd19f5d2dee43c5c15341a0843a334eda7bdae"
+        },
+        {
+          "path": "dac_decoder.onnx.data",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/dac_decoder.onnx.data",
+          "size": 779616256,
+          "sha256": "7341235f053e84284ecd7902eb643dd45eefe17d04fb69af92bb184b2b6a579a"
+        },
+        {
+          "path": "dac_encoder.onnx",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/dac_encoder.onnx",
+          "size": 5068071,
+          "sha256": "86f484b86b2f29c2f6cc421e417d35e469f1c0cae00d18628c7c820db86d5abb"
+        },
+        {
+          "path": "dac_encoder.onnx.data",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/dac_encoder.onnx.data",
+          "size": 913113088,
+          "sha256": "5a52684161bbb0669b44c0c5d8f07d1da01838b860d83991437a0aea877010e5"
+        },
+        {
+          "path": "fast_decode.onnx",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/fast_decode.onnx",
+          "size": 414977,
+          "sha256": "96fe34447090023b590985ef340c6527221463f9f57e03779165841a0e524c3e"
+        },
+        {
+          "path": "fast_decode.onnx.data",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/fast_decode.onnx.data",
+          "size": 75502848,
+          "sha256": "92393257fcd395aa4b8486155646710ed2627745353b5e0e468d50da405bdc0a"
+        },
+        {
+          "path": "fast_prefill.onnx",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/fast_prefill.onnx",
+          "size": 412534,
+          "sha256": "c53c54d2ed80ceccbe5c49f2bc65cbed1655479cd4824b055f129c38f9450908"
+        },
+        {
+          "path": "fast_prefill.onnx.data",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/fast_prefill.onnx.data",
+          "size": 234946560,
+          "sha256": "97917527fd22c68c2f5558e0049946823a7c2f038ccf75b195449295f5cd803d"
+        },
+        {
+          "path": "slow_decode.onnx",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/slow_decode.onnx",
+          "size": 3526482,
+          "sha256": "2d55fbebae941cd7cfa3239ef6ecdeda6180d5cfbd647f70713da15b25cf7378"
+        },
+        {
+          "path": "slow_decode.onnx.data",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/slow_decode.onnx.data",
+          "size": 819462144,
+          "sha256": "fa0c32fcbbbfbb85f3c212b6a95b510a2a3d9c9dd03b22d783820e55d907a577"
+        },
+        {
+          "path": "slow_prefill.onnx",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/slow_prefill.onnx",
+          "size": 3256279,
+          "sha256": "e6682a7361bfc86efc7f3c6bfaad37a5249b63fddb2e88a5f54333fcbbc649a0"
+        },
+        {
+          "path": "slow_prefill.onnx.data",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/slow_prefill.onnx.data",
+          "size": 819462144,
+          "sha256": "fa0c32fcbbbfbb85f3c212b6a95b510a2a3d9c9dd03b22d783820e55d907a577"
+        },
+        {
+          "path": "special_tokens.json",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/special_tokens.json",
+          "size": 126275,
+          "sha256": "efc4b254afdf5c3898dc26bd2b7791a9cae993747d92a3176cf9ce4ccfe40526"
+        },
+        {
+          "path": "tokenizer.tiktoken",
+          "url": "https://huggingface.co/crobs808/voicex-s1mini-onnx/resolve/d4190d8a5741586f4e4253ff358e8d5e90c33bb5/int8/tokenizer.tiktoken",
+          "size": 2561218,
+          "sha256": "b2b1b8dfb5cc5f024bafc373121c6aba3f66f9a5a0269e243470a1de16a33186"
+        }
+      ]
+    }
+  ]
+}
