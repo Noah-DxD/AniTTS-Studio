@@ -20,8 +20,18 @@ WATERMARK = "a1c4d021905e0dc5b24be5f68db5fc4dba410ee1"
 BATCH = 4  # The fastest size that fits in 8 GB at full precision
 
 
+CONFIG = "irodori-v5-small-rf40-fp32-v1"
+
+
+def configure(pkg):
+    global MODEL, CODE, CODEC, CONFIG
+    MODEL, CODE, CODEC, CONFIG = pkg["revision"], pkg["code"], pkg["codec"], pkg["config"]
+
+
 def main():
     home, reference, plan, output = (Path(a).resolve() for a in sys.argv[1:5])
+    if (home/"installed.json").is_file():
+        configure(json.loads((home/"installed.json").read_text(encoding="utf-8")))
     os.environ.update(HF_HOME=str(home / "hf"), HF_HUB_CACHE=str(home / "hf/hub"), HF_HUB_OFFLINE="1",
                       TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
                       WANDB_MODE="disabled", LOCALAPPDATA=str(output / "appdata"), TORCH_HOME=str(output / "torch"))

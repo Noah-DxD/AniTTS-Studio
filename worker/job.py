@@ -8,6 +8,7 @@ import tempfile
 import time
 
 import audio
+from versions import LANGUAGE, pinned, location, compatible, DEFAULTS
 from project import LIMIT, VARIETY, exportable, profile, read, sha, variants, write
 
 RUNTIME = Path(__file__).resolve().parents[1]
@@ -154,7 +155,17 @@ def main():
     os.environ["ANITTS_DEVICE"] = cfg["device"]
     os.environ["STUDIO_PAUSE"] = str(folder / "pause")
     os.environ["PYTHONIOENCODING"] = "utf-8"
-    tools = audio.Tools(RUNTIME, cfg["engine"])
+    if cfg.get("language", LANGUAGE) != LANGUAGE:
+        raise audio.Stop("This project requires another language pack.")
+    engine, version = cfg["engine"], pinned(cfg)
+    root = location(RUNTIME,engine,version)
+    pkg = read(root / "installed.json")
+    if pkg:
+        if (pkg["engine"],pkg["version"])!=(engine,version) or not compatible(pkg) or cfg["device"] not in pkg["devices"]:
+            raise audio.Stop("This engine version is incompatible with the project.")
+    elif version != DEFAULTS[engine] or not root.is_dir():
+        raise audio.Stop(f"Install {engine} {version} to resume this project.")
+    tools = audio.Tools(RUNTIME,engine,root,pkg)
     uses = prepare(folder, tools, cfg)
     _, identity, reference = audio.read_voice(folder, cfg["engine"])
     if sys.argv[2] == "export":

@@ -73,17 +73,24 @@ def read_custom(path):
     return cues
 
 
-def create(parent, source, engine, device, cues, preset, variety, benchmark=False):
+def create(parent, source, engine, device, cues, preset, variety, benchmark=False, *,
+           engine_version=None, language="ja-JP", pack_revision=1):
+    from versions import DEFAULTS, number, LANGUAGE
+    if language != LANGUAGE:
+        raise ValueError("This worker requires the Japanese language pack.")
     if engine not in ("irodori", "fish") or device not in ("cuda", "cpu") or (engine == "fish" and device != "cpu"):
         raise ValueError("Unsupported engine or device.")
     if not cues or variety not in VARIETY or len(set(cues)) != len(cues):
         raise ValueError("Check the instructions and variety.")
+    engine_version = engine_version or DEFAULTS[engine]
+    number(engine_version)
     name = profile(source)
     folder = parent / (datetime.now().strftime("%y%m%d-%H%M%S-") + uuid.uuid4().hex[:6])
     folder.mkdir(parents=True)
     shutil.copyfile(source, folder / "voice.zip")
     config = dict(name=name, engine=engine, device=device, preset=preset, variety=variety,
-                  instructions=cues, profile=sha(folder / "voice.zip"), benchmark=benchmark)
+                  instructions=cues, profile=sha(folder / "voice.zip"), benchmark=benchmark,
+                  engineVersion=engine_version, language=language, packRevision=pack_revision)
     write(folder / "job.json", config)
     return folder
 

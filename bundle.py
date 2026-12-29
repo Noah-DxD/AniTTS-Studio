@@ -10,7 +10,7 @@ import sys
 import zipfile
 
 HOME = Path(__file__).resolve().parent
-APP = HOME / "release" / "AniTTS Studio"
+APP = HOME / "release" / "AniTTS Studio 0.2.0"
 KIT = HOME / "release" / "Offline setup"
 BUILD = HOME / "build"
 PARTS = {"fish": "Fish", "irodori": "Irodori", "app": "Studio"}
@@ -25,22 +25,26 @@ def freeze(installer=False):
     if not symbol("logo").pixmap(72,72).save(str(icon)):
         raise RuntimeError("Unable to write the icon.")
     name = "AniTTS Studio Setup" if installer else "AniTTS Studio"
-    data = "build/packages.json" if installer else "assets/instructions.txt"
-    target = "." if installer else "assets"
+    data = ["--add-data", f"{HOME / 'assets'}{os.pathsep}assets"]
+    if installer:
+        data.extend(["--add-data", f"{BUILD / 'base.json'}{os.pathsep}."])
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed",
                     "--onefile" if installer else "--onedir", "--noupx", "--name", name,
                     "--icon", str(icon), "--specpath", "build", "--distpath", "build/frozen",
                     "--workpath", "build/pyinstaller", "--log-level", "WARN",
-                    "--add-data", f"{HOME / data}{os.pathsep}{target}",
+                    *data,
                     str(HOME / ("setup_app.py" if installer else "studio.py"))], check=True)
     if installer:
         KIT.mkdir(exist_ok=True, parents=True)
         shutil.copy2(BUILD / "frozen" / (name + ".exe"), KIT / (name + ".exe"))
+        public = HOME / "release" / "v0.2.0"
+        public.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(KIT/(name+".exe"),public/"AniTTS-Studio-Setup.exe")
         return
     shutil.copytree(BUILD / "frozen" / name, APP, dirs_exist_ok=True)
     scripts = RUNTIME / "scripts"
     scripts.mkdir(exist_ok=True, parents=True)
-    for path in [*sorted((HOME / "worker").glob("*.py")), HOME / "worker/model-int8.json", HOME / "project.py"]:
+    for path in [*sorted((HOME / "worker").glob("*.py")), HOME / "worker/model-int8.json", HOME / "project.py", HOME / "versions.py"]:
         shutil.copy2(path, scripts / path.name)
     shutil.copy2(HOME / "README.md", APP / "README.md")
 
@@ -85,7 +89,6 @@ if __name__ == "__main__":
     for part in PARTS:
         if step in (part, "all"):
             archive(part)
-    if step in ("setup", "all"):
-        manifest = {part: json.loads((BUILD / f"{part}.json").read_text()) for part in PARTS}
-        (BUILD / "packages.json").write_text(json.dumps(manifest, indent=2))
+    if step in ("setup","all"):
+        subprocess.run([sys.executable,"publish_assets.py","app"],check=True)
         freeze(True)

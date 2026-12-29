@@ -1,10 +1,10 @@
 """Studio's visual components. All icons and waveform artwork are drawn locally."""
 import math
-from PySide6.QtCore import Qt, QPointF, QRectF, QSize
+from PySide6.QtCore import Qt, QPoint, QPointF, QRectF, QSize
 from PySide6.QtGui import (QColor, QLinearGradient, QPainter, QPainterPath, QPen,
                            QIcon, QPixmap, QBrush)
 from PySide6.QtWidgets import (QLabel, QWidget, QFrame, QVBoxLayout, QHBoxLayout,
-                               QPushButton, QComboBox, QSizePolicy)
+                               QPushButton, QComboBox, QSizePolicy, QMenu)
 
 CSS = """
 * {font-family:'Segoe UI'; font-size:14px; color:#1e2238;}
@@ -43,6 +43,12 @@ QPushButton#nav {font-weight:500;text-align:left;background:transparent;border:0
 QPushButton#nav:checked {color:white;background:#373452;font-weight:600;}
 QPushButton#nav:hover {background:#2b2d46;}
 QComboBox, QLineEdit {border:1px solid #dcdfea;background:white;border-radius:8px;padding:9px 11px;}
+QComboBox {padding-right:27px;}
+QComboBox:focus {border:1px solid #7964e7;}
+QMenu {background:white;border:1px solid #d2d3e2;padding:4px;}
+QMenu::item {padding:9px 22px 9px 30px;border-radius:5px;}
+QMenu::item:selected {color:#4235a5;background:#edeaff;}
+QMenu::item:disabled {color:#9295a9;}
 QComboBox:hover,QLineEdit:focus {border-color:#9186eb;}
 QComboBox::drop-down {width:23px;border:none;}
 QComboBox QAbstractItemView {background:white;padding:6px;selection-background-color:#eeeaff;selection-color:#352884;}
@@ -97,6 +103,37 @@ def button(text, fn, style="", icon=""):
 
 
 class Dropdown(QComboBox):
+    def showPopup(self):
+        # A plain menu has independent sizing and isn't clipped by the scroll area.
+        if not self.count() or getattr(self,"popup",None):
+            return
+        menu = self.popup = QMenu(self)
+        menu.setMinimumWidth(self.width())
+        for i in range(self.count()):
+            action = menu.addAction(self.itemText(i).replace("&","&&"))
+            action.setEnabled(self.model().item(i).isEnabled())
+            action.setCheckable(True)
+            action.setChecked(i == self.currentIndex())
+            action.triggered.connect(lambda checked=False, idx=i: self.choose(idx))
+        menu.aboutToHide.connect(self.dismiss)
+        menu.popup(self.mapToGlobal(QPoint(0,self.height()+3)))
+
+    def choose(self, idx):
+        self.setCurrentIndex(idx)
+        self.activated.emit(idx)
+
+    def dismiss(self):
+        if getattr(self,"popup",None):
+            self.popup.deleteLater()
+            self.popup = None
+        super().hidePopup()
+
+    def hidePopup(self):
+        if getattr(self,"popup",None):
+            self.popup.close()
+        else:
+            super().hidePopup()
+
     def paintEvent(self, event):
         super().paintEvent(event)
         p = QPainter(self)
@@ -114,6 +151,8 @@ class Dropdown(QComboBox):
 def combo(labels):
     widget = Dropdown()
     widget.addItems(labels)
+    widget.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+    widget.setMinimumContentsLength(5)
     widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
     widget.setFocusPolicy(Qt.StrongFocus)
     return widget

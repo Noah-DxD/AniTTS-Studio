@@ -1,0 +1,19 @@
+{
+  "schema": 1, "locale": "ja-JP", "name": "Japanese", "revision": 1,
+  "instructions": "instructions.txt", "speechCheck": "ja", "wordingLimit": 192,
+  "sizes": {"Essential": 250, "Standard": 2000, "Complete": 4788},
+  "categories": {
+    "Left turns": "左方向|左折|左に曲が",
+    "Right turns": "右方向|右折|右に曲が",
+    "Roundabouts": "ロータリー",
+    "Ramps and exits": "ランプ|出口|ジャンクション",
+    "Lane guidance": "車線",
+    "Combined directions": "続いて",
+    "Arrivals": "目的地|到着",
+    "Continue straight": "直進|道なり|そのまま",
+    "Compass directions": "[東西南北]に",
+    "U-turns": "U *ターン"
+  },
+  "distance": "(\\d+(?:\\.\\d+)?) *(メートル|m|キロ)",
+  "units": {"メートル": 1, "m": 1, "キロ": 1000}
+}

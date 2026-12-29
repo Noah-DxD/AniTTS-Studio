@@ -109,7 +109,7 @@ def irodori_identity(digest, transcript):
     made = dict(irodori_render.SETTINGS, code=irodori_render.CODE, codec=irodori_render.CODEC)
     return dict(profileId=str(uuid.uuid5(uuid.NAMESPACE_OID, digest + transcript + "IRODORI")),
                 audioHash=digest, transcript=transcript, backend="IRODORI", modelRevision=irodori_render.MODEL,
-                synthesisConfig="irodori-v5-small-rf40-fp32-v1", language="ja-JP", speed=100, pitch=100, sampleRate=44100,
+                synthesisConfig=irodori_render.CONFIG, language="ja-JP", speed=100, pitch=100, sampleRate=44100,
                 temperature=1.0, topP=1.0,  # Irodori has neither setting. The format needs a value.
                 profileSettings=json.dumps(made, separators=(",", ":")))
 
@@ -161,12 +161,19 @@ def synthesis_key():
 class Tools:
     """Entry points into the isolated Studio runtime."""
 
-    def __init__(self, runtime, engine):
+    def __init__(self, runtime, engine, root, pkg):
+        global MODEL
         self.engine = engine
         self.lib = runtime / "lib"
-        self.irodori_python = runtime / "irodori/python/python.exe"
-        self.value = dict(java=str(runtime / "java/bin/java.exe"), model=str(runtime / "fish"),
-                          irodori=str(runtime / "irodori"), asr=str(runtime / "sensevoice"),
+        self.irodori_python = root / "python/python.exe"
+        if pkg and engine=="irodori":
+            irodori_render.configure(pkg)
+        if pkg and engine=="fish":
+            MODEL = root / "model-int8.json"
+            if pkg["config"] != synthesis_key():
+                raise Stop("This Fish package requires a newer pack compiler.")
+        self.value = dict(java=str(runtime / "java/bin/java.exe"), model=str(root),
+                          irodori=str(root), asr=str(runtime / "sensevoice"),
                           asr_python=str(runtime / "python/python.exe"), asr_libs=str(runtime / "libs"),
                           workers=1, threads=4)
 

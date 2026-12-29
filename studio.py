@@ -18,13 +18,19 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFileDialog, QFrame, QLineEdit, QListWidget,
     QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QScrollArea, QStackedWidget, QWidget)
 from design import CSS, Wave, SummaryPanel, box, button, card, combo, label, row, symbol
-from project import COUNTS, SAMPLE, VARIETY, LIMIT, create, exportable, from_sample, profile, read, read_custom, sha, write
+from project import SAMPLE, VARIETY, create, exportable, from_sample, profile, read, sha, write
+from instructions import JAPANESE
+from manager import Manager
+from picker import Picker
+from versions import active, installed, location, pinned, STUDIO
 
 ROOT = Path(__file__).resolve().parent
 FROZEN = getattr(sys, 'frozen', False)
-INSTALL = Path(sys.executable).parent if FROZEN else ROOT / "release" / "AniTTS Studio"
+INSTALL = Path(sys.executable).parent if FROZEN else ROOT / "release" / "AniTTS Studio 0.2.0"
 RUNTIME = INSTALL / "runtime"
-LIBRARY = (ROOT / "assets/instructions.txt").read_text(encoding="utf-8").splitlines()
+LIBRARY = JAPANESE.items
+COUNTS = JAPANESE.meta["sizes"]
+LIMIT = JAPANESE.meta["wordingLimit"]
 DATA = Path(os.environ["LOCALAPPDATA"]) / "AniTTS Studio"
 HISTORY = DATA / "Projects"
 DATA.mkdir(parents=True, exist_ok=True)
@@ -84,14 +90,17 @@ def status(cfg, results):
     return f"{len(results['clips']):,} verified"
 
 
-def missing(engine):
+def missing(engine, version=None):
     items = ["python/python.exe", "java/bin/java.exe", "lib/benchmark.jar", "sensevoice/model.int8.onnx",
              "sensevoice/tokens.txt", "scripts/job.py", "bin/ffmpeg.exe"]
-    if engine == "irodori":
-        items += ["irodori/python/python.exe", "irodori/revision", "irodori/hf/hub"]
-    else:
-        items += ["fish/dac_decoder.onnx", "fish/slow_prefill.onnx"]
-    return [s for s in items if not (RUNTIME / s).exists()]
+    version = version or active(RUNTIME,engine)
+    if not version or version not in installed(RUNTIME,engine):
+        return [engine+" "+(version or "engine")]
+    directory = location(RUNTIME,engine,version)
+    files = ("python/python.exe","revision","hf/hub") if engine == "irodori" else ("dac_decoder.onnx","slow_prefill.onnx")
+    return ([s for s in items if not (RUNTIME / s).exists()] +
+            [s for s in files if not (directory/s).exists()])
+
 
 
 class Studio(QMainWindow):
@@ -99,8 +108,9 @@ class Studio(QMainWindow):
         super().__init__()
         self.setWindowTitle("AniTTS Studio")
         self.setWindowIcon(symbol("logo"))
-        self.resize(1170, 750)
-        self.setMinimumSize(980, 640)
+        bounds = self.screen().availableGeometry()
+        self.setMinimumSize(min(940,bounds.width()-32),min(600,bounds.height()-64))
+        self.resize(min(1170,bounds.width()-32), min(750,bounds.height()-64))
         self.setAcceptDrops(True)
         self.source = None
         self.samples = tempfile.TemporaryDirectory(prefix="studio-samples-")
@@ -136,7 +146,7 @@ class Studio(QMainWindow):
         nav.addWidget(label("   WORKSPACE", "eyebrow"))
         nav.addSpacing(2)
         self.nav = []
-        for i, (title, icon) in enumerate([("New voice pack","new"),("Projects","folder"),("Engines","chip")]):
+        for i, (title, icon) in enumerate([("New voice pack","new"),("Projects","folder"),("Downloads","chip")]):
             b = button("  "+title, lambda i=i: self.go(i), "nav", icon)
             b.setCheckable(True)
             nav.addWidget(b)
@@ -147,7 +157,7 @@ class Studio(QMainWindow):
         nav.addWidget(rule)
         nav.addSpacing(4)
         nav.addWidget(label("  Offline workspace", "onDark"))
-        nav.addWidget(label("  v0.1.0   /   Windows", "onDark"))
+        nav.addWidget(label(f"  v{STUDIO}   /   Windows", "onDark"))
         layout.addWidget(rail)
         layout.addWidget(self.pages, 1)
         self.build_new()
@@ -211,12 +221,7 @@ class Studio(QMainWindow):
         options = row(gap=14)
         settings.addLayout(options)
         self.engine = combo(["Irodori v5 Small", "Fish S1 Mini"])
-        if missing("irodori") and not missing("fish"):
-            self.engine.setCurrentIndex(1)
-        for i, kind in enumerate(("irodori", "fish")):
-            if missing(kind):
-                self.engine.model().item(i).setEnabled(False)
-                self.engine.setItemText(i, self.engine.itemText(i)+"  (missing)")
+        self.refresh_engines()
         self.device = combo([])
         for name,ctrl in [("Speech engine", self.engine),("Processor", self.device)]:
             col = box(gap=6)
@@ -230,10 +235,10 @@ class Studio(QMainWindow):
         settings.addWidget(rule)
         settings.addWidget(label("Instruction library","caption"))
         self.scope = combo(["Essential   ·   250 instructions", "Standard   ·   2,000 instructions",
-                            "Complete   ·   4,788 instructions", "Custom   ·   One exact instruction per line"])
+                            "Complete   ·   4,788 instructions", "Custom   ·   Choose instructions"])
         self.scope.setCurrentIndex(0)
         settings.addWidget(self.scope)
-        self.browse_list = button("Choose instruction text file",self.pick_list)
+        self.browse_list = button("Choose instructions or import TXT",self.pick_list)
         settings.addWidget(self.browse_list)
         self.scope_note = label("", "small", True)
         settings.addWidget(self.scope_note)
@@ -279,10 +284,33 @@ class Studio(QMainWindow):
         self.devices()
         self.pages.addWidget(view)
 
+    def refresh_engines(self):
+        self.engine.blockSignals(True)
+        for i, (kind, title) in enumerate((("irodori","Irodori v5 Small"),("fish","Fish S1 Mini"))):
+            absent = bool(missing(kind))
+            self.engine.model().item(i).setEnabled(not absent)
+            self.engine.setItemText(i, title + ("  (missing)" if absent else ""))
+        if self.engine.currentIndex()<0 or not self.engine.model().item(self.engine.currentIndex()).isEnabled():
+            self.engine.setCurrentIndex(1 if not missing("fish") else 0)
+        self.engine.blockSignals(False)
+
+    def manage(self):
+        kit = INSTALL.parent / "Offline setup"
+        Manager(self,RUNTIME,DATA,kit if kit.is_dir() else None).exec()
+        device = self.device.currentData()
+        self.refresh_engines()
+        self.devices()
+        if self.device.findData(device) >= 0:
+            self.device.setCurrentIndex(self.device.findData(device))
+        self.go(2)
+
     def devices(self):
         self.device.blockSignals(True)
         self.device.clear()
-        if self.engine.currentIndex() == 0 and self.vram >= 7900:
+        kind = "fish" if self.engine.currentIndex() else "irodori"
+        version = active(RUNTIME,kind)
+        meta = read(location(RUNTIME,kind,version)/"installed.json",{}) if version else {}
+        if kind=="irodori" and "cuda" in meta.get("devices",["cuda"]) and self.vram >= meta.get("vramMiB",7900):
             self.device.addItem("NVIDIA GPU", "cuda")
         self.device.addItem("CPU", "cpu")
         self.device.blockSignals(False)
@@ -291,8 +319,9 @@ class Studio(QMainWindow):
     def estimate(self):
         engine = "fish" if self.engine.currentIndex() else "irodori"
         device = self.device.currentData()
-        self.hw.setText(f"{self.gpu}  ·  {self.vram/1024:.0f} GB graphics memory" if device == "cuda"
-                        else "CPU rendering works without a dedicated graphics card.")
+        self.current_version = active(RUNTIME,engine)
+        hardware = f"{self.gpu}  ·  {self.vram/1024:.0f} GB graphics memory" if device=="cuda" else "CPU rendering"
+        self.hw.setText(f"Version {self.current_version}   ·   {hardware}" if self.current_version else "Open Downloads to install an engine.")
         preset = ["Essential","Standard","Complete","Custom"][self.scope.currentIndex()]
         self.browse_list.setVisible(preset == "Custom")
         count = COUNTS.get(preset,len(self.custom))
@@ -307,7 +336,7 @@ class Studio(QMainWindow):
                               f"Up to {ways} ways to say each of the first {min(LIMIT,count)} directions. Others keep one wording.")
         self.howmany.setText(f"{n:,}" if n else "—")
         self.filesize.setText(f"~{max(1, round(n*.075)):,} MB" if n else "—")
-        bench = read(DATA / "timings.json", {}).get(engine + device)
+        bench = read(DATA / "timings.json", {}).get(engine+self.current_version+device) if self.current_version else None
         secs = bench or (1.5 if device == "cuda" else 10.56 if engine=="irodori" else 6.15)
         self.howlong.setText("~"+duration(n*secs) if n else "—")
         self.basis.setText(("Your four-clip test." if bench else "Based on short sample clips.") +
@@ -317,7 +346,7 @@ class Studio(QMainWindow):
         self.sample.setEnabled(bool(self.source))
         self.start.setEnabled(bool(self.source and n))
         if missing(engine):
-            self.hint.setText("This engine is missing. See Engines to check your installation.")
+            self.hint.setText("This engine is missing. See Downloads to check your installation.")
             self.sample.setEnabled(False)
             self.start.setEnabled(False)
         self.selection = engine, device, preset, title, count
@@ -380,14 +409,11 @@ class Studio(QMainWindow):
         self.load_voice(Path(event.mimeData().urls()[0].toLocalFile()))
 
     def pick_list(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Exact Japanese instructions", "", "UTF-8 text (*.txt)")
-        if path:
-            try:
-                self.custom = read_custom(Path(path))
-                self.browse_list.setText(Path(path).name[:40])
-                self.estimate()
-            except Exception as e:
-                self.alert(e)
+        editor = Picker(self,JAPANESE,self.custom)
+        if editor.exec() == QDialog.Accepted:
+            self.custom = list(editor.selection)
+            self.browse_list.setText(f"Edit selection   ·   {len(self.custom):,} instructions")
+            self.estimate()
 
     def begin(self, test):
         engine, device, preset, variety, count = self.selection
@@ -403,23 +429,28 @@ class Studio(QMainWindow):
             if QMessageBox.question(self,"Working space", "Space may run low during generation. Continue anyway?") != QMessageBox.Yes:
                 return
         try:
-            self.folder = create(HISTORY,self.source,engine,device,cues,preset,variety,test)
+            self.folder = create(HISTORY,self.source,engine,device,cues,preset,variety,test,
+                                 engine_version=self.current_version,language=JAPANESE.code,pack_revision=JAPANESE.revision)
         except Exception as e:
             self.alert(e)
             return
         self.run("generate")
 
     def engines(self):
-        view, area = page("Engines", "This installation uses local models. Select a processor when creating a voice pack.")
+        view, area = page("Downloads", "Install engines, check for updates or switch back to an earlier version.")
+        area.addWidget(button("Manage engine versions",self.manage,"primary","chip"))
         for engine, title, text in [
             ("irodori","Irodori v5 Small","CPU or NVIDIA CUDA with at least 8 GB of VRAM. The voice watermark stays enabled."),
             ("fish","Fish S1 Mini","CPU generation with the Japanese Fish model used by AniTTS on Android.")]:
             pane = card(area)
             issue = missing(engine)
-            pair(pane, title, "Missing components" if issue else "Installed")
+            pair(pane, title, "Unavailable" if issue else "Active   ·   "+active(RUNTIME,engine))
             pane.addWidget(label(text, "body", True))
             if issue:
-                pane.addWidget(label("Restore the offline runtime files for this build. Missing " + ", ".join(issue),"warning",True))
+                pane.addWidget(label("Install or restore " + ", ".join(issue),"warning",True))
+        language = card(area)
+        pair(language,JAPANESE.title+" navigation",f"{len(LIBRARY):,} instructions   ·   Pack {JAPANESE.revision}")
+        pair(language,"SenseVoice verification", "Bundled   ·   Japanese")
         info = card(area)
         info.addWidget(label("This computer", "heading"))
         pair(info,"CPU",f"{os.cpu_count()} logical processors")
@@ -437,7 +468,7 @@ class Studio(QMainWindow):
             try:
                 cfg = read(path)
                 results = read(path.parent / "results.json", {})
-                detail = f"{cfg['preset']}   /   {cfg['engine'].title()}   /   {cfg['device'].upper()}   /   {cfg['variety']}"
+                detail = f"{cfg['preset']}   /   {cfg['engine'].title()} {pinned(cfg)}   /   {cfg['device'].upper()}   /   {cfg['variety']}"
                 name = cfg["name"]
                 state = status(cfg,results)
             except (OSError, KeyError, ValueError, TypeError):
@@ -475,9 +506,9 @@ class Studio(QMainWindow):
         self.stop_audio()
         self.action = action
         self.cfg = read(self.folder / "job.json")
-        absent = missing(self.cfg["engine"])
+        absent = missing(self.cfg["engine"],pinned(self.cfg))
         if absent:
-            self.alert("Restore the offline runtime files first. Missing " + ", ".join(absent))
+            self.alert("Restore the pinned version under Downloads. Missing " + ", ".join(absent))
             return
         (self.folder / "pause").unlink(missing_ok=True)
         for nav in self.nav:
@@ -585,7 +616,7 @@ class Studio(QMainWindow):
                 result = read(self.folder/"results.json")
                 if len(result["clips"]) == len(SAMPLE):
                     timings = read(DATA/"timings.json",{})
-                    timings[self.cfg["engine"] + self.cfg["device"]] = self.last_speed or result["seconds"]/len(SAMPLE)
+                    timings[self.cfg["engine"] + pinned(self.cfg) + self.cfg["device"]] = self.last_speed or result["seconds"]/len(SAMPLE)
                     write(DATA/"timings.json",timings)
             self.review()
 

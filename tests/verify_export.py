@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-RUNTIME = Path(__file__).resolve().parents[1] / "release" / "AniTTS Studio" / "runtime"
+RUNTIME = Path(__file__).resolve().parents[1] / "release" / "AniTTS Studio 0.2.0" / "runtime"
 
 
 def smoke(path):
