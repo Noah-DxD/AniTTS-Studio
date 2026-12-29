@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+release/
+dist/
+*.spec
+*.log
+*.anv
+*.wav
+*.zip
+*.bin
+*.onnx*
+*.safetensors
+*.part
+*.local.*
+.env
