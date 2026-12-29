@@ -33,6 +33,8 @@ COUNTS = JAPANESE.meta["sizes"]
 LIMIT = JAPANESE.meta["wordingLimit"]
 DATA = Path(os.environ["LOCALAPPDATA"]) / "AniTTS Studio"
 HISTORY = DATA / "Projects"
+SPEECH_NOTICE = ("Speech quality and accuracy depend on the selected engine. "
+                 "Studio’s checks can miss errors. Listen to every instruction before approving it.")
 DATA.mkdir(parents=True, exist_ok=True)
 HISTORY.mkdir(exist_ok=True)
 
@@ -272,6 +274,7 @@ class Studio(QMainWindow):
         summary.addWidget(self.basis)
         self.start = button(" Generate voice pack",lambda: self.begin(False),"primary","sound")
         self.sample = button(" Benchmark && preview",lambda: self.begin(True),"", "play")
+        right.addWidget(label(SPEECH_NOTICE, "body", True))
         right.addWidget(self.start)
         right.addWidget(self.sample)
         self.hint = label("", "small", True)
@@ -341,7 +344,7 @@ class Studio(QMainWindow):
         self.howlong.setText("~"+duration(n*secs) if n else "—")
         self.basis.setText(("Your four-clip test." if bench else "Based on short sample clips.") +
                            " Longer speech and retries can take more time. Review time is extra.")
-        self.hint.setText("The benchmark makes four sample clips. Listen and approve recordings before exporting." if self.source else
+        self.hint.setText("The benchmark makes four sample clips." if self.source else
                           "Choose a profile or audio sample to begin. The benchmark makes four sample clips.")
         self.sample.setEnabled(bool(self.source))
         self.start.setEnabled(bool(self.source and n))
@@ -526,6 +529,8 @@ class Studio(QMainWindow):
         self.count = label("First launch can take several minutes while the model loads.", "body", True)
         pane.addWidget(self.count)
         pane.addWidget(label("Clips must pass speech recognition before and after Opus compression.", "small", True))
+        if not saving:
+            pane.addWidget(label(SPEECH_NOTICE, "body", True))
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
         self.output.setMaximumBlockCount(150)

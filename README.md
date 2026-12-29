@@ -4,6 +4,10 @@ Windows companion for creating Japanese navigation voice packs. Bring a voice pr
 
 This is a private Windows x64 preview. The repository holds source and build tools. Model weights, user voices, projects and routes stay outside Git.
 
+> **Speech quality and accuracy**
+>
+> The selected speech engine generates each recording. Voice quality, pronunciation and how accurately the audio follows the text depend on that engine and the voice sample. AniTTS Studio cannot guarantee a correct reading. Its automatic checks can miss errors, including wrong directions, distances or lane numbers. Listen to every instruction before approving it.
+
 ## Quick start
 
 Download **[AniTTS Studio Setup.exe](https://github.com/Noah-DxD/AniTTS-Studio/releases/download/v0.2.0/AniTTS-Studio-Setup.exe)** from the private release. You only need that executable. Select Irodori, Fish or both. Setup downloads the Studio runtime from this repository and verifies model files from pinned Hugging Face revisions. Use an account with repository access. Sign in to GitHub CLI or enter a fine-grained token with read-only Contents access to this repository in the installer. Studio keeps the token in memory only. Do not send a token in chat or include one in a project.
@@ -22,7 +26,7 @@ For offline setup, leave **Studio.zip** and the selected **Irodori.zip** or **Fi
 
 Generated libraries are standalone navigation voices. A custom sample does not train a model. No live synthesis or additional navigation events are needed. Separate compatible Maps integration is required for navigation playback.
 
-![Selecting Japanese instructions for a custom voice pack](preview.png)
+![Selecting Japanese instructions for a custom voice pack](https://github.com/Noah-DxD/AniTTS-Studio/blob/main/preview.png?raw=true)
 
 ## Downloads and engine versions
 
