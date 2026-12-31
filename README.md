@@ -1,6 +1,6 @@
 # AniTTS Studio
 
-Make Japanese navigation voice packs on Windows and play them on your phone with [AniTTS for Android](https://github.com/Noah-DxD/AniTTS). You generate and review the recordings on your PC.
+Make custom Japanese navigation voices for [AniTTS](https://github.com/Noah-DxD/AniTTS) on Windows. Generate and review the directions on your PC, then copy one voice pack to your phone. [Google Maps playback](https://github.com/Noah-DxD/AniTTS#google-maps-and-android-auto) requires a private client.
 
 **[Download the Windows installer](https://github.com/Noah-DxD/AniTTS-Studio/releases/download/v0.3.0/AniTTS-Studio-Setup.exe)** · [Installation](#installation) · [Android app](https://github.com/Noah-DxD/AniTTS#installation) · [Releases](https://github.com/Noah-DxD/AniTTS-Studio/releases)
 
