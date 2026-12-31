@@ -1,18 +1,43 @@
-# AniTTS Studio 0.3.0 · Public beta
+# AniTTS Studio
 
-Create a Japanese navigation voice pack on Windows x64. Start with a voice you have permission to reproduce, generate recordings locally, review them and export an `.anv` library for AniTTS on Android.
+Make Japanese navigation voice packs on Windows and play them on your phone with [AniTTS for Android](https://github.com/Noah-DxD/AniTTS). You generate and review the recordings on your PC.
 
-**[Download the Windows installer](https://github.com/Noah-DxD/AniTTS-Studio/releases/download/v0.3.0/AniTTS-Studio-Setup.exe)** · [Release files](https://github.com/Noah-DxD/AniTTS-Studio/releases/tag/v0.3.0) · [Licenses and privacy](THIRD_PARTY_NOTICES.md)
+**[Download the Windows installer](https://github.com/Noah-DxD/AniTTS-Studio/releases/download/v0.3.0/AniTTS-Studio-Setup.exe)** · [Installation](#installation) · [Android app](https://github.com/Noah-DxD/AniTTS#installation) · [Releases](https://github.com/Noah-DxD/AniTTS-Studio/releases)
 
-This beta is unsigned. Use the official GitHub release and compare the installer’s SHA-256 with the published checksum. Only download **AniTTS-Studio-Setup.exe**. Setup handles the numbered files. No GitHub login, separate Python installation or CUDA Toolkit is required.
+## Why I built it
 
-> **Speech quality and accuracy**
->
-> The selected speech engine generates each recording. Voice quality, pronunciation and how accurately the audio follows the text depend on that engine and the voice sample. AniTTS Studio cannot guarantee a correct reading. Its automatic checks can miss errors, including wrong directions, distances or lane numbers. Listen to every instruction before approving it.
+I could already generate directions on my phone with AniTTS. I just didn't want to tie up my phone for hours every time I tried a new voice.
 
-## Install
+So I moved that part of the job to Windows. I can try a few lines, hear how the voice handles Japanese street directions and redo the ones that sound off. When I'm happy with the result, there's just one `.anv` file to copy over.
 
-Choose one or both engines, review the terms and select a new folder. An internet connection is needed for the initial download. To keep an earlier Studio version, leave its folder intact. Projects are shared across versions.
+![Selecting Japanese instructions for a custom voice pack in AniTTS Studio](preview.png)
+
+## Features
+
+- Start with a voice profile from Android or a recording and its transcript.
+- Try four directions before committing to a full pack.
+- Generate up to 4,788 Japanese instructions or pick your own from the list.
+- Add alternative wordings for common directions, review the audio and retry individual lines.
+- Pause a project and pick it up later. Export just the recordings you approved.
+
+## How it works with AniTTS
+
+[Studio](#create-your-first-voice-pack) makes the recordings. [AniTTS](https://github.com/Noah-DxD/AniTTS) plays them offline. The phone doesn't need the Windows models.
+
+For navigation, a compatible client has to request those recordings. [CustomTTS Gmaps](https://github.com/Noah-DxD/CustomTTS-Gmaps#installation) is the private client I used for testing. GitHub shows a 404 without access. Stock Google Maps can't use these packs. You can still create libraries and listen to them on Android without the client.
+
+## Installation
+
+**Windows x64 · v0.3.0 public beta**
+
+[Make a voice pack](#create-your-first-voice-pack) · [Copy it to Android](#play-the-pack-on-android) · [Troubleshooting](#troubleshooting)
+
+1. Download [AniTTS-Studio-Setup.exe](https://github.com/Noah-DxD/AniTTS-Studio/releases/download/v0.3.0/AniTTS-Studio-Setup.exe). That's the only installer you need. Setup downloads the numbered parts for you.
+2. The installer is unsigned. Download **SHA256SUMS.txt** from the [release page](https://github.com/Noah-DxD/AniTTS-Studio/releases/tag/v0.3.0). In Downloads, type **powershell** into the File Explorer address bar and press Enter. Run `Get-FileHash .\AniTTS-Studio-Setup.exe -Algorithm SHA256`. Compare the hash with the line for the EXE. Stop if they differ.
+3. Double-click the installer. Pick one or both engines using the table below. Read the terms and select a new folder. Keep the computer online until the download finishes.
+4. Open **AniTTS Studio**. If you're upgrading, your projects are shared across versions. Leave the old folder intact if you want to keep it.
+
+You don't need a GitHub login, Python or a separate CUDA Toolkit installation.
 
 | Speech engine | Processor | Download including Studio | Installed | Free space to allow during setup |
 | --- | --- | ---: | ---: | ---: |
@@ -34,11 +59,18 @@ The public installer downloads verified Studio components from GitHub, Java from
 6. Generate. Studio checks the original and the Opus playback with SenseVoice, then retries missing clips. Pause takes effect at a checkpoint. Continue under **Projects**. Cold model loading can take several minutes.
 7. Listen to the compressed clips. Check the direction, lane, distance, turn order and pronunciation. Approve a clip after it plays or flag it for another attempt. The review screen allows another three attempts at a time, up to 16. Automated matching cannot verify meaning or voice quality.
 8. **Export approved .anv** writes only approved recordings. Alternatives require their original instruction. A partial selection creates a partial library. Studio reopens the finished pack and checks the recording hashes and instruction assignments.
-9. Copy the file to the phone. In a compatible AniTTS build use **Voices → Add from a file → All recordings → Install**. Activate the voice, select your variety in Settings and preview it while stationary.
 
-Generated libraries are standalone navigation voices. A custom sample does not train a model. No live synthesis or additional navigation events are needed. Separate compatible Maps integration is required for navigation playback.
+**Listen before you approve.** The speech engine and your sample determine how the voice sounds and how closely it follows the text. A sample guides the engine without training a new model. A convincing take can still get a number, lane or direction wrong. Studio's automatic checks can miss these errors. Only use a voice you have permission to reproduce.
 
-![Selecting Japanese instructions for a custom voice pack](https://github.com/Noah-DxD/AniTTS-Studio/blob/main/preview.png?raw=true)
+## Play the pack on Android
+
+1. [Install AniTTS on your phone](https://github.com/Noah-DxD/AniTTS#installation). Choose **Set up Navigation**. If you're already in Studio on Android, tap **Home → Switch to Navigation**.
+2. Unlock the phone and plug it into the PC with a USB data cable. Tap the USB notification and select **File transfer**.
+3. Open **File Explorer → This PC → your phone → Internal storage → Download**. Copy your exported **.anv** file there. Wait until the transfer finishes.
+4. In AniTTS, tap **Voices → Add from a file → Choose a file**. Select the .anv file from Downloads, choose **All recordings** or a smaller edition and tap **Install**.
+5. If another voice is active, select **Voices → Manage → Use this voice**. On **Home**, tap **Play a sample**. Choose **Settings → Variety** to rotate among the available wordings.
+
+[Android setup and troubleshooting](https://github.com/Noah-DxD/AniTTS/blob/main/docs/SETUP.md) · [Maps and Android Auto](https://github.com/Noah-DxD/AniTTS/blob/main/docs/SETUP.md#maps-and-android-auto)
 
 ## Downloads and engine versions
 
@@ -86,3 +118,11 @@ For an optional local integration check, run `python tests/verify_export.py PATH
 - AMD and Intel systems use CPU generation. NVIDIA acceleration is for Irodori only.
 - The catalog currently offers one tested version of each engine. Rollback requires a second installed compatible version. SenseVoice is part of the shared Studio runtime.
 - Small-batch timings do not establish full-library build times. An export must still be checked in the target Android installation.
+
+## Special thanks
+
+Thanks to [Aratako](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) and [Fish Audio](https://github.com/fishaudio/fish-speech) for the speech models, and to the contributors behind [SenseVoice](https://github.com/FunAudioLLM/SenseVoice), [FFmpeg](https://ffmpeg.org/) and [PyTorch](https://github.com/pytorch/pytorch).
+
+## License
+
+Studio's original code is licensed under [Apache 2.0](LICENSE). See [licenses and privacy](THIRD_PARTY_NOTICES.md) for the models, runtimes and other components.
