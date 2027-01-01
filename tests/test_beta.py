@@ -9,6 +9,18 @@ from project import read
 
 
 class Beta(unittest.TestCase):
+    def test_packaged_assets(self):
+        from bundle import bundled_assets
+        paths = {source.name: (source, dest) for source, dest in bundled_assets()}
+        self.assertNotIn("engines.json", paths)
+        self.assertTrue(all(source.exists() for source, _ in paths.values()))
+        self.assertEqual(paths["engines-v3.json"][1], "assets")
+        self.assertEqual(paths["ja-JP.json"][1], "assets")
+        self.assertEqual(paths["instructions.txt"][1], "assets")
+        licenses, dest = paths["licenses"]
+        self.assertEqual(dest, "assets/licenses")
+        self.assertTrue((licenses / "FunASR-model.txt").is_file())
+
     def test_public_download(self):
         net = Network()
         url = net.asset("v0.3.0", "Studio-0.3.0.zip.001")

@@ -17,6 +17,14 @@ PARTS = {"fish": "Fish", "irodori": "Irodori", "app": "Studio"}
 RUNTIME = APP / "runtime"
 
 
+def bundled_assets():
+    # Keep the 0.2 catalog at its published URL, outside new Windows packages.
+    assets = HOME / "assets"
+    return [(assets / name, "assets") for name in (
+        "engines-v3.json", "ja-JP.json", "instructions.txt"
+    )] + [(assets / "licenses", "assets/licenses")]
+
+
 def freeze(installer=False):
     from PySide6.QtWidgets import QApplication
     from design import symbol
@@ -25,7 +33,9 @@ def freeze(installer=False):
     if not symbol("logo").pixmap(72,72).save(str(icon)):
         raise RuntimeError("Unable to write the icon.")
     name = "AniTTS Studio Setup" if installer else "AniTTS Studio"
-    data = ["--add-data", f"{HOME / 'assets'}{os.pathsep}assets"]
+    data = []
+    for source, destination in bundled_assets():
+        data.extend(["--add-data", f"{source}{os.pathsep}{destination}"])
     for doc in ("NOTICE", "THIRD_PARTY_NOTICES.md"):
         data.extend(["--add-data", f"{HOME / doc}{os.pathsep}."])
     if installer:

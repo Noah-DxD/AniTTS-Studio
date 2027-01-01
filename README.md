@@ -24,7 +24,7 @@ So I moved that part of the job to Windows. I can try a few lines, hear how the 
 
 [Studio](#create-your-first-voice-pack) makes the recordings. [AniTTS](https://github.com/Noah-DxD/AniTTS) plays them offline. The phone doesn't need the Windows models.
 
-For navigation, a compatible client has to request those recordings. [CustomTTS Gmaps](https://github.com/Noah-DxD/CustomTTS-Gmaps#installation) is the private client I used for testing. GitHub shows a 404 without access. Stock Google Maps can't use these packs. You can still create libraries and listen to them on Android without the client.
+Stock Google Maps can't play these packs. [AniTTS on Android](https://github.com/Noah-DxD/AniTTS#google-maps-setup) links to the separate Maps and microG installer for users with access. Studio works without the Maps client. You can generate the recordings here and preview them in AniTTS.
 
 ## Installation
 
@@ -94,23 +94,7 @@ The offline kit includes the Python runtimes, selected inference models, CPU or 
 
 ## Developer build
 
-Use Windows x64 with Python 3.13 for the GUI build. The audio worker uses a separate embedded Python 3.11. The private AniTTS Engine checkout used for this build was at `fa212d6`. The desktop compiler is the existing JVM benchmark distribution. No phone, ADB, mobile signing material or Maps source is required.
-
-```powershell
-python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements-build.txt
-.venv/Scripts/python -m unittest discover -s tests
-.venv/Scripts/python stage.py PATH_TO_ENGINE --fish PATH_TO_FISH_INT8
-.venv/Scripts/python bundle.py all
-```
-
-Staging expects a provisioned builder. Build `:benchmark:installDist` in the Engine project first. Its private `.work/make-voice.json` supplies paths to the Java 17 JDK, Irodori repository with its provisioned Windows environment and offline model snapshots, the embedded ASR Python, NumPy and sherpa-onnx libraries, and the SenseVoice July 2024 INT8 directory. FFmpeg with libopus must be on PATH. The Fish folder must match `worker/model-int8.json`. Use a clean, trusted environment dedicated to the build. The private builder machines and packages are separate from this source checkout.
-
-The public installer uses `assets/engines-v3.json`. The previous catalog remains for older clients. Package identifiers track the engine, model and generation settings. Keep existing versions immutable within each catalog. For new package versions preserve previously released entries and pin all URLs, sizes and checksums. The current packaging script generates the initial 0.3.0 inventory from trusted offline archives. Publish only the matched assets listed in the [release checklist](PUBLISHING.md). The Japanese pack descriptor is `assets/ja-JP.json`. Additional languages require validated instructions, checker and Android playback support.
-
-Use `.venv/Scripts/python studio.py` for GUI development. The build folders are `release/AniTTS Studio 0.3.0`, `release/Offline setup 0.3.0` and `release/v0.3.0`. Use a clean staging directory when rebuilding so existing managed engine versions are kept separate.
-
-For an optional local integration check, run `python tests/verify_export.py PATH_TO_SMALL_TEST_PROJECT` on a generated test project with up to 16 distinct clips. It simulates review in a temporary directory, validates the completed pack and discards the copy. Original decisions are untouched.
+See [build and release instructions](PUBLISHING.md) for the Windows environment, local tests and packaging. The [v0.3.0 catalog](assets/engines-v3.json) lists the available engines. The older catalog stays at its original URL for compatibility.
 
 ## Current limits
 
